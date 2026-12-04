@@ -1,0 +1,3361 @@
+openapi: 3.0.0
+info:
+  title: Bevragen API - van de Basisvoorziening Bestuurlijke Gebieden (BVBG)
+  description: "Dit is de [Bevragen API](https://zakelijk.kadaster.nl/-/bvbg-bevragen-api)\
+    \ van de Basisvoorziening Bestuurlijke Gebieden (BVBG).\n\nMeer informatie over\
+    \ de Basisvoorziening Bestuurlijke Gebieden is te vinden op de website van het\
+    \ [Kadaster](https://zakelijk.kadaster.nl/bvbg).\n\nDe BVBG Bevragen API levert\
+    \ informatie conform het informatiemodel IMBG 1.0. Het IMBG 1.0 is gebaseerd op\
+    \ het Logisch Gegevensmodel Bestuurlijk Gebieden (LGM-BG) dat weer is gebaseerd\
+    \ op het Conceptuele Informatiemodel Bestuurlijke Gebieden (CIM-BG).\nDeze API\
+    \ specificatie volgt de [Nederlandse API-Strategie](https://docs.geostandaarden.nl/api/API-Strategie)\
+    \ specificatie versie van 20231221 en is opgesteld in [OpenAPI Specificatie](https://www.forumstandaardisatie.nl/standaard/openapi-specification)\n\
+    (OAS) v3.\n\nHet standaard mediatype HAL (`application/hal+json`) wordt gebruikt.\
+    \ Dit is een mediatype voor het weergeven van resources en hun relaties via hyperlinks.\n\
+    \nOm gebruik te kunnen maken van de BVBG Bevragen API is een API key nodig, deze\
+    \ kan verkregen worden door het [aanvraagformulier](https://formulieren.kadaster.nl/aanvraag_bvbg_bevragen_api_productie)\
+    \ in te vullen.\n\nVoor vragen, opmerkingen en suggesties neem contact op met\
+    \ de BVBG beheerder o.v.v. BVBG Bevragen API 1.0 of maak een issue aan in [BVBG\
+    \ Bevragen API github](https://github.com/kadaster/bvbg-bevraging-api)."
+  termsOfService: https://zakelijk.kadaster.nl/algemene-voorwaarden
+  contact:
+    name: Kadaster - Beheerder BVBG
+    url: https://zakelijk.kadaster.nl/bvbg
+    email: bvbg@kadaster.nl
+  license:
+    name: "European Union Public License, version 1.2 (EUPL-1.2)"
+    url: https://eupl.eu/1.2/nl/
+  version: 1.0.0
+servers:
+- url: https://api.bvbg.kadaster.nl/bevragen/v1
+  description: BVBG - PRODUCTIE
+security:
+- apiKeyBVBG: []
+tags:
+- name: Algemene informatie
+  description: Dit endpoint levert algemene informatie over de API.
+- name: Bestuurlijk gebied
+  description: "Dit endpoint levert ��n of meer (registraties van) bestuurlijke-gebied(en),\
+    \ met embedded resources en links."
+- name: CRS discovery
+  description: Dit endpoint levert lijsten met ondersteunde en opgeslagen coo�rdinatenreferentiesystemen
+    (CRS-en).
+paths:
+  /bestuurlijke-gebieden:
+    get:
+      tags:
+      - Bestuurlijk gebied
+      summary: "Opvragen, zoeken en/of filteren van van alle bestuurlijke gebieden."
+      description: "Opvragen, zoeken en/of filteren van actuele bestuurlijke gebieden:\n\
+        \n1. met de identificatie van een openbaar lichaam\n\n2. met een geometrische\
+        \ locatie.\n\n3. binnen een geometrische contour (bounding box of polygon)\n\
+        \n4. met de naam van een bestuurlijk gebied\n\n5. met de naam van een openbaar\
+        \ lichaam\n\n6. van ��n of meer bestuurlijk gebied types\n\nOm registraties\
+        \ te filteren kan parameter zoekmethode gebruikt worden i.c.m. andere parameters\
+        \ zoals beschreven in:\n[functionele specificatie filteren](https://github.com/kadaster/bvbg-bevraging-api/blob/master/Documentatie/Features/filteren.feature).\n\
+        \nOm gerelateerde resources mee te leveren kan de expand parameter gebruikt\
+        \ worden, zie \n[functionele specificatie expand](https://github.com/kadaster/bvbg-bevraging-api/blob/master/Documentatie/Features/expand.feature).\n\
+        \        \nVoor paginering, zie: [functionele specificatie paginering](https://github.com/kadaster/bvbg-bevraging-api/blob/master/Documentatie/Features/paginering.feature).\n"
+      operationId: bestuurlijkeGebieden
+      parameters:
+      - name: point
+        in: query
+        description: "Punt conform GeoJSON standaard.\nMet de filter-crs header wordt\
+          \ aangegeven in welk CRS de co�rdinaten van het punt is. \n"
+        required: false
+        style: form
+        explode: false
+        schema:
+          $ref: '#/components/schemas/Point'
+        example:
+          type: Point
+          coordinates:
+          - 196733.51
+          - 439931.89
+        x-request-param: true
+      - name: bbox
+        in: query
+        description: "Rechthoek (bounding box) waarbinnen het object dat je zoekt\
+          \ valt.\nMet de bbox-crs header wordt aangegeven in welk CRS de co�rdinaten\
+          \ van de \nbbox zijn.\n"
+        required: false
+        style: form
+        explode: false
+        schema:
+          $ref: '#/components/schemas/Bbox_1'
+      - name: bbox-crs
+        in: query
+        description: |
+          De CRS voor de door een client opgegeven bounding box (bbox).
+        required: false
+        style: form
+        explode: false
+        schema:
+          type: string
+          format: uri
+          enum:
+          - http://www.opengis.net/def/crs/EPSG/9.9.1/28992
+          - http://www.opengis.net/def/crs/EPSG/9.9.1/4258
+        example: http://www.opengis.net/def/crs/EPSG/9.9.1/28992
+      - name: polygon
+        in: query
+        description: "Polygon conform JSON-FG standaard.\nMet de filter-crs header\
+          \ wordt aangegeven in welk CRS de co�rdinaten van de polygoon is. \n"
+        required: false
+        style: form
+        explode: false
+        schema:
+          $ref: '#/components/schemas/Polygon'
+        example:
+          type: Polygon
+          coordinates:
+          - - - 196791.66
+              - 473889.14
+            - - 197202.25
+              - 473887.41
+            - - 197202.57
+              - 473442.06
+            - - 196791.99
+              - 473442.07
+            - - 196791.66
+              - 473889.14
+          coordRefSys: http://www.opengis.net/def/crs/EPSG/0/28992
+          measures:
+            enabled: true
+            unit: m
+            description: Eenheid van de co�rdinaten.
+          bbox:
+          - 196791.66
+          - 473442.06
+          - 197202.57
+          - 473889.14
+      - name: filter-crs
+        in: query
+        description: "De CRS voor de door een client opgegeven filter geometrie anders\
+          \ dan een bounding box, bv. een polygoon.\n"
+        required: false
+        style: form
+        explode: false
+        schema:
+          type: string
+          format: uri-reference
+          enum:
+          - http://www.opengis.net/def/crs/EPSG/9.9.1/28992
+          - http://www.opengis.net/def/crs/EPSG/9.9.1/4258
+        example: http://www.opengis.net/def/crs/EPSG/9.9.1/28992
+      - name: crs
+        in: query
+        description: |
+          CRS waarin de client de geometrie wenst te ontvangen.
+        required: false
+        style: form
+        explode: false
+        schema:
+          type: string
+          format: uri
+          enum:
+          - http://www.opengis.net/def/crs/EPSG/9.9.1/28992
+          - http://www.opengis.net/def/crs/EPSG/9.9.1/4258
+        example: http://www.opengis.net/def/crs/EPSG/9.9.1/28992
+      - name: openbaarLichaamIdentificatie
+        in: query
+        description: De Uniform Resource Identifier (URI) van een openbaar lichaam.
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          format: uri
+          example: https://identifier.overheid.nl/tooi/id/oorg/oorg12345
+      - name: bestuurlijkGebiedNaam
+        in: query
+        description: De naam van een bestuurlijke gebied.
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: openbaarLichaamNaam
+        in: query
+        description: De naam van een openbaar lichaam.
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: type
+        in: query
+        description: Lijst met bestuurlijk gebied types.
+        required: false
+        style: form
+        explode: true
+        schema:
+          minItems: 1
+          type: array
+          items:
+            $ref: '#/components/schemas/BestuurlijkGebiedType'
+      - name: zoekmethode
+        in: query
+        description: "Hiermee wordt aangegeven welke voorkomens er geleverd moeten\
+          \ worden.\n- actueel: levert voorkomens die nu geldig zijn (de huidige datum\
+          \ ligt tussen de begin- en eind geldigheid) en beschikbaar zijn (waarvan\
+          \ de huidige datum en tijd tussen het tijdstip registratie en tijdstip eind\
+          \ registratie in de voorziening ligt).\n- tijdreizen: levert voorkomens\
+          \ die geldig zijn aan de hand van de parameter `geldigOp` (begin geldigheid\
+          \ <= {geldigOp} < eind geldigheid) en beschikbaar zijn aan de hand van de\
+          \ parameter `beschikbaarOp` (transactie tijdstip invoeren <= {beschikbaarOp}\
+          \ < transactie tijdstip afgesloten).\n- selecteren: levert voorkomens die\
+          \ voldoen aan de criteria gespecificeerd in de parameter `inclusiefInactieve`.\n"
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          example: tijdreizen
+          default: actueel
+          enum:
+          - actueel
+          - tijdreizen
+          - selecteren
+      - name: inclusiefEindStatus
+        in: query
+        description: Een indicatie of ook actuele voorkomens met een eind status geleverd
+          moeten worden.
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: boolean
+          example: true
+          default: true
+      - name: expand
+        in: query
+        description: "Hier kan aangegeven worden welke gerelateerde resources meegeleverd\
+          \ moeten worden. \nResources die gewenst zijn kunnen in de expand parameter\
+          \ kommagescheiden worden opgegeven. \nDe dot notatie wordt niet ondersteund.\
+          \ Het is dus niet mogelijk specifieke attributen van \ngerelateerde resources\
+          \ te selecteren.\n"
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: geldigOp
+        in: query
+        description: "Filtert op objecten die geldig zijn op de opgegeven datum `JJJJ-MM-DD`\n\
+          Deze parameter komt uit de API strategie, het hoofdstuk \n[Temporal](https://docs.geostandaarden.nl/api/API-Strategie-ext/#temporal).\n"
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          format: date
+          example: 2019-11-23
+      - name: beschikbaarOp
+        in: query
+        description: "Filtert op objecten die beschikbaar zijn op de opgegeven datum\
+          \ en tijd \n`YYYY-MM-DDThh:mm:ss.sss'. Hierin kunnen de seconden ':ss' en\
+          \ milliseconden \n'.sss' of alleen de milliseconden conform ISO 8601 specificatie\
+          \ worden \nweggelaten, in dat geval krijgen deze automatisch de waarde ':00'\
+          \ \nrespectievelijk '.000'. Indien er voor de milliseconden '.sss' meer\
+          \ dan 3 \ncijfers worden opgegeven, bv. '.12345', dan wordt dit afgekapt\
+          \ tot '.123'.\nDeze parameter komt uit de API strategie, het hoofdstuk \n\
+          [Temporal](https://docs.geostandaarden.nl/api/API-Strategie-ext/#temporal).\n"
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          format: date-time
+          example: 2019-11-04T12:00:00+01:00
+      - name: page
+        in: query
+        description: Pagina nummer
+        required: false
+        style: form
+        explode: true
+        schema:
+          minimum: 1
+          type: integer
+          default: 1
+      - name: pageSize
+        in: query
+        description: Aantal resultaten per pagina
+        required: false
+        style: form
+        explode: true
+        schema:
+          maximum: 100
+          minimum: 10
+          type: integer
+          default: 20
+      responses:
+        "200":
+          description: Bevraging bestuurlijkeGebieden geslaagd
+          headers:
+            api-version:
+              $ref: '#/components/headers/API-Version'
+            warning:
+              $ref: '#/components/headers/Warning'
+            Content-Crs:
+              $ref: '#/components/headers/Content-Crs'
+          content:
+            application/hal+json:
+              schema:
+                $ref: '#/components/schemas/BestuurlijkeGebiedenHalCollection'
+        "400":
+          description: Bad request
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+            Warning:
+              $ref: '#/components/headers/Warning'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/BadRequestProblemDetails'
+              example:
+                status: 400
+                title: Ongeldig verzoek.
+                type: https://datatracker.ietf.org/doc/html/rfc9110#name-400-bad-request
+                detail: The request could not be understood by the server due to malformed
+                  syntax. The client SHOULD NOT repeat the request without modification.
+                instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+                code: paramsRequired
+                invalid-params:
+                - type: https://www.vng.nl/realisatie/api/validaties/integer
+                  name: verblijfplaats_huisnummer
+                  code: integer
+                  reason: Waarde is geen geldige integer.
+        "401":
+          description: Unauthorized. Mogelijk is er een ongeldige `X-Api-Key` header
+            meegestuurd.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+            Warning:
+              $ref: '#/components/headers/Warning'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ExtendedProblemDetails'
+              example:
+                status: 401
+                title: Niet correct geauthenticeerd.
+                type: https://datatracker.ietf.org/doc/html/rfc9110#name-401-unauthorized
+                detail: The request requires user authentication. The response MUST
+                  include a WWW-Authenticate header field (section 14.47) containing
+                  a challenge applicable to the requested resource.
+                instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+                code: authentication
+        "403":
+          description: Forbidden. U heeft geen rechten om deze URL te benaderen.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+            Warning:
+              $ref: '#/components/headers/Warning'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ExtendedProblemDetails'
+              example:
+                status: 403
+                title: U bent niet geautoriseerd voor deze operatie.
+                type: https://datatracker.ietf.org/doc/html/rfc9110#name-403-forbidden
+                detail: "The server understood the request, but is refusing to fulfill\
+                  \ it."
+                instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+                code: autorisation
+        "405":
+          description: Method not allowed.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+            Warning:
+              $ref: '#/components/headers/Warning'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ExtendedProblemDetails'
+              example:
+                status: 405
+                title: Methode niet toegestaan
+                type: https://datatracker.ietf.org/doc/html/rfc9110#name-405-method-not-allowed
+                detail: The method specified in the Request-Line is not allowed for
+                  the resource identified by the Request-URI.
+                instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+                code: methodNotAllowed
+        "406":
+          description: Not Acceptable. U heeft waarschijnlijk een gewenst formaat
+            met de `Accept` header verstuurd welke niet wordt ondersteund.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+            Warning:
+              $ref: '#/components/headers/Warning'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ExtendedProblemDetails'
+              example:
+                status: 406
+                title: Gevraagde contenttype wordt niet ondersteund.
+                type: https://datatracker.ietf.org/doc/html/rfc9110#name-406-not-acceptable
+                detail: The resource identified by the request is only capable of
+                  generating response entities which have content characteristics
+                  not acceptable according to the accept headers sent in the request
+                instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+                code: notAcceptable
+        "412":
+          description: Precondition failed.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+            Warning:
+              $ref: '#/components/headers/Warning'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ExtendedProblemDetails'
+              example:
+                status: 412
+                title: Niet voldaan aan vooraf gestelde voorwaarde
+                type: https://datatracker.ietf.org/doc/html/rfc9110#name-412-precondition-failed
+                detail: The precondition given in one or more of the request-header
+                  fields evaluated to false when it was tested on the server.
+                instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+                code: preconditionFailed
+        "415":
+          description: Unsupported media type.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+            Warning:
+              $ref: '#/components/headers/Warning'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ExtendedProblemDetails'
+              example:
+                status: 415
+                title: Media-type niet ondersteund
+                type: https://datatracker.ietf.org/doc/html/rfc9110#name-415-unsupported-media-type
+                detail: The server is refusing the request because the entity of the
+                  request is in a format not supported by the requested resource for
+                  the requested method.
+                instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+                code: unsupported
+        "422":
+          description: Unprocessable entity.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+            Warning:
+              $ref: '#/components/headers/Warning'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ExtendedProblemDetails'
+              example:
+                status: 422
+                title: Aanvraag kan niet verwerkt worden
+                type: https://datatracker.ietf.org/doc/html/rfc9110#name-422-unprocessable-content
+                  422 Unprocessabl Content
+                detail: The server understands the content type of the request entity
+                  and the syntax of the request entity is correct but was unable to
+                  process the contained instructions.
+                instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+                code: unprocessableEntity
+        "429":
+          description: Too many requests.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+            Warning:
+              $ref: '#/components/headers/Warning'
+            RateLimit:
+              $ref: '#/components/headers/RateLimit'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimit-Policy'
+            Retry-After:
+              $ref: '#/components/headers/Retry-After'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ExtendedProblemDetails'
+              example:
+                status: 429
+                title: Te veel verzoeken
+                type: https://datatracker.ietf.org/doc/html/rfc6585
+                detail: The user has sent too many requests in a given amount of time
+                  (rate limiting).
+                instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+                code: tooManyRequests
+        "500":
+          description: Internal server error.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+            Warning:
+              $ref: '#/components/headers/Warning'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ExtendedProblemDetails'
+              example:
+                status: 500
+                title: Interne server fout.
+                type: https://datatracker.ietf.org/doc/html/rfc9110#name-500-internal-server-error
+                detail: The server encountered an unexpected condition which prevented
+                  it from fulfilling the request.
+                instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+                code: serverError
+        "503":
+          description: Service Unavailable. Er vindt mogelijk (gepland) onderhoud
+            of een storing plaats.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+            Warning:
+              $ref: '#/components/headers/Warning'
+            Retry-After:
+              description: Tijdstip waarop verwacht wordt dat de service weer beschikbaar
+                zal zijn.
+              style: simple
+              explode: false
+              schema:
+                type: string
+                format: date-time
+              x-example: "Sun, 28 Nov 2017 16:41:41 GMT"
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ExtendedProblemDetails'
+              example:
+                status: 503
+                title: "Bronservice {bron} is tijdelijk niet beschikbaar."
+                type: https://datatracker.ietf.org/doc/html/rfc9110#name-503-service-unavailable
+                detail: The service is currently unable to handle the request due
+                  to a temporary overloading or maintenance of the server.
+                instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+                code: notAvailable
+        default:
+          description: Er is een onverwachte fout opgetreden.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+            Warning:
+              $ref: '#/components/headers/Warning'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ExtendedProblemDetails'
+      security:
+      - apiKeyBVBG: []
+  /bestuurlijke-gebieden/{objectIdentificatie}:
+    get:
+      tags:
+      - Bestuurlijk gebied
+      summary: opvragen enkel bestuurlijke gebied registratie
+      description: "Opvragen van de actuele registratie van een bestuurlijk gebied\
+        \ met de identificatie en type van het gebied,\nof een registratie die met\
+        \ een tijdreis vraag wordt gevonden.\n\nOm gerelateerde resources mee te leveren\
+        \ kan de expand parameter gebruikt worden, zie \n[functionele specificatie\
+        \ expand](https://github.com/kadaster/bvbg-bevraging-api/blob/master/Documentatie/Features/expand.feature).\n\
+        \        \nOm registraties te filteren kan inclusiefEindStatus gebnruikt worden\
+        \ zoals beschreven in [functionele specificatie filteren](https://github.com/kadaster/bvbg-bevraging-api/blob/master/Documentatie/Features/filteren.feature).\n"
+      operationId: bestuurlijkGebiedMetIdentificatie
+      parameters:
+      - name: objectIdentificatie
+        in: path
+        description: De identificatie van een bestuurlijk gebied object.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: type
+        in: query
+        description: Type van een bestuurlijke gebied.
+        required: true
+        style: form
+        explode: true
+        schema:
+          $ref: '#/components/schemas/BestuurlijkGebiedType'
+      - name: inclusiefEindStatus
+        in: query
+        description: Een indicatie of ook actuele voorkomens met een eind status geleverd
+          moeten worden.
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: boolean
+          example: true
+          default: true
+      - name: expand
+        in: query
+        description: "Hier kan aangegeven worden welke gerelateerde resources meegeleverd\
+          \ moeten worden. \nResources die gewenst zijn kunnen in de expand parameter\
+          \ kommagescheiden worden opgegeven. \nDe dot notatie wordt niet ondersteund.\
+          \ Het is dus niet mogelijk specifieke attributen van \ngerelateerde resources\
+          \ te selecteren.\n"
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: geldigOp
+        in: query
+        description: "Filtert op objecten die geldig zijn op de opgegeven datum `JJJJ-MM-DD`\n\
+          Deze parameter komt uit de API strategie, het hoofdstuk \n[Temporal](https://docs.geostandaarden.nl/api/API-Strategie-ext/#temporal).\n"
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          format: date
+          example: 2019-11-23
+      - name: beschikbaarOp
+        in: query
+        description: "Filtert op objecten die beschikbaar zijn op de opgegeven datum\
+          \ en tijd \n`YYYY-MM-DDThh:mm:ss.sss'. Hierin kunnen de seconden ':ss' en\
+          \ milliseconden \n'.sss' of alleen de milliseconden conform ISO 8601 specificatie\
+          \ worden \nweggelaten, in dat geval krijgen deze automatisch de waarde ':00'\
+          \ \nrespectievelijk '.000'. Indien er voor de milliseconden '.sss' meer\
+          \ dan 3 \ncijfers worden opgegeven, bv. '.12345', dan wordt dit afgekapt\
+          \ tot '.123'.\nDeze parameter komt uit de API strategie, het hoofdstuk \n\
+          [Temporal](https://docs.geostandaarden.nl/api/API-Strategie-ext/#temporal).\n"
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          format: date-time
+          example: 2019-11-04T12:00:00+01:00
+      - name: crs
+        in: query
+        description: |
+          CRS waarin de client de geometrie wenst te ontvangen.
+        required: false
+        style: form
+        explode: false
+        schema:
+          type: string
+          format: uri
+          enum:
+          - http://www.opengis.net/def/crs/EPSG/9.9.1/28992
+          - http://www.opengis.net/def/crs/EPSG/9.9.1/4258
+        example: http://www.opengis.net/def/crs/EPSG/9.9.1/28992
+      responses:
+        "200":
+          description: Bevraging bestuurlijkGebiedMetIdentificatie geslaagd
+          headers:
+            api-version:
+              $ref: '#/components/headers/API-Version'
+            warning:
+              $ref: '#/components/headers/Warning'
+            Content-Crs:
+              $ref: '#/components/headers/Content-Crs'
+          content:
+            application/hal+json:
+              schema:
+                $ref: '#/components/schemas/BestuurlijkGebiedHal'
+        "400":
+          description: Bad request
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+            Warning:
+              $ref: '#/components/headers/Warning'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/BadRequestProblemDetails'
+              example:
+                status: 400
+                title: Ongeldig verzoek.
+                type: https://datatracker.ietf.org/doc/html/rfc9110#name-400-bad-request
+                detail: The request could not be understood by the server due to malformed
+                  syntax. The client SHOULD NOT repeat the request without modification.
+                instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+                code: paramsRequired
+                invalid-params:
+                - type: https://www.vng.nl/realisatie/api/validaties/integer
+                  name: verblijfplaats_huisnummer
+                  code: integer
+                  reason: Waarde is geen geldige integer.
+        "401":
+          description: Unauthorized. Mogelijk is er een ongeldige `X-Api-Key` header
+            meegestuurd.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+            Warning:
+              $ref: '#/components/headers/Warning'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ExtendedProblemDetails'
+              example:
+                status: 401
+                title: Niet correct geauthenticeerd.
+                type: https://datatracker.ietf.org/doc/html/rfc9110#name-401-unauthorized
+                detail: The request requires user authentication. The response MUST
+                  include a WWW-Authenticate header field (section 14.47) containing
+                  a challenge applicable to the requested resource.
+                instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+                code: authentication
+        "403":
+          description: Forbidden. U heeft geen rechten om deze URL te benaderen.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+            Warning:
+              $ref: '#/components/headers/Warning'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ExtendedProblemDetails'
+              example:
+                status: 403
+                title: U bent niet geautoriseerd voor deze operatie.
+                type: https://datatracker.ietf.org/doc/html/rfc9110#name-403-forbidden
+                detail: "The server understood the request, but is refusing to fulfill\
+                  \ it."
+                instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+                code: autorisation
+        "404":
+          description: Not found.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+            Warning:
+              $ref: '#/components/headers/Warning'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ExtendedProblemDetails'
+              example:
+                status: 404
+                title: Opgevraagde resource bestaat niet.
+                type: https://datatracker.ietf.org/doc/html/rfc9110#name-404-not-found
+                detail: The server has not found anything matching the Request-URI.
+                instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+                code: notFound
+        "405":
+          description: Method not allowed.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+            Warning:
+              $ref: '#/components/headers/Warning'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ExtendedProblemDetails'
+              example:
+                status: 405
+                title: Methode niet toegestaan
+                type: https://datatracker.ietf.org/doc/html/rfc9110#name-405-method-not-allowed
+                detail: The method specified in the Request-Line is not allowed for
+                  the resource identified by the Request-URI.
+                instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+                code: methodNotAllowed
+        "406":
+          description: Not Acceptable. U heeft waarschijnlijk een gewenst formaat
+            met de `Accept` header verstuurd welke niet wordt ondersteund.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+            Warning:
+              $ref: '#/components/headers/Warning'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ExtendedProblemDetails'
+              example:
+                status: 406
+                title: Gevraagde contenttype wordt niet ondersteund.
+                type: https://datatracker.ietf.org/doc/html/rfc9110#name-406-not-acceptable
+                detail: The resource identified by the request is only capable of
+                  generating response entities which have content characteristics
+                  not acceptable according to the accept headers sent in the request
+                instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+                code: notAcceptable
+        "412":
+          description: Precondition failed.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+            Warning:
+              $ref: '#/components/headers/Warning'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ExtendedProblemDetails'
+              example:
+                status: 412
+                title: Niet voldaan aan vooraf gestelde voorwaarde
+                type: https://datatracker.ietf.org/doc/html/rfc9110#name-412-precondition-failed
+                detail: The precondition given in one or more of the request-header
+                  fields evaluated to false when it was tested on the server.
+                instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+                code: preconditionFailed
+        "429":
+          description: Too many requests.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+            Warning:
+              $ref: '#/components/headers/Warning'
+            RateLimit:
+              $ref: '#/components/headers/RateLimit'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimit-Policy'
+            Retry-After:
+              $ref: '#/components/headers/Retry-After'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ExtendedProblemDetails'
+              example:
+                status: 429
+                title: Te veel verzoeken
+                type: https://datatracker.ietf.org/doc/html/rfc6585
+                detail: The user has sent too many requests in a given amount of time
+                  (rate limiting).
+                instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+                code: tooManyRequests
+        "500":
+          description: Internal server error.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+            Warning:
+              $ref: '#/components/headers/Warning'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ExtendedProblemDetails'
+              example:
+                status: 500
+                title: Interne server fout.
+                type: https://datatracker.ietf.org/doc/html/rfc9110#name-500-internal-server-error
+                detail: The server encountered an unexpected condition which prevented
+                  it from fulfilling the request.
+                instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+                code: serverError
+        "503":
+          description: Service Unavailable. Er vindt mogelijk (gepland) onderhoud
+            of een storing plaats.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+            Warning:
+              $ref: '#/components/headers/Warning'
+            Retry-After:
+              description: Tijdstip waarop verwacht wordt dat de service weer beschikbaar
+                zal zijn.
+              style: simple
+              explode: false
+              schema:
+                type: string
+                format: date-time
+              x-example: "Sun, 28 Nov 2017 16:41:41 GMT"
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ExtendedProblemDetails'
+              example:
+                status: 503
+                title: "Bronservice {bron} is tijdelijk niet beschikbaar."
+                type: https://datatracker.ietf.org/doc/html/rfc9110#name-503-service-unavailable
+                detail: The service is currently unable to handle the request due
+                  to a temporary overloading or maintenance of the server.
+                instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+                code: notAvailable
+        default:
+          description: Er is een onverwachte fout opgetreden.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+            Warning:
+              $ref: '#/components/headers/Warning'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ExtendedProblemDetails'
+      security:
+      - apiKeyBVBG: []
+  /bestuurlijke-gebieden/{objectIdentificatie}/registraties:
+    get:
+      tags:
+      - Bestuurlijk gebied
+      summary: zoeken van ��n of meer bestuurlijk gebied registraties
+      description: "Zoeken van ��n of meer registraties van een bestuurlijk gebied.\n\
+        \nOm gerelateerde resources mee te leveren kan de expand parameter gebruikt\
+        \ worden, zie \n[functionele specificatie expand](https://github.com/kadaster/bvbg-bevraging-api/blob/master/Documentatie/Features/expand.feature).\n\
+        \        \nOm registraties te filteren kan parameter zoekmethode gebruikt\
+        \ worden i.c.m. andere parameters zoals beschreven in:\n[functionele specificatie\
+        \ filteren](https://github.com/kadaster/bvbg-bevraging-api/blob/master/Documentatie/Features/filteren.feature).\n"
+      operationId: bestuurlijkGebiedRegistraties
+      parameters:
+      - name: objectIdentificatie
+        in: path
+        description: De identificatie van een bestuurlijk gebied object.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: type
+        in: query
+        description: Type van een bestuurlijke gebied.
+        required: true
+        style: form
+        explode: true
+        schema:
+          $ref: '#/components/schemas/BestuurlijkGebiedType'
+      - name: zoekmethode
+        in: query
+        description: "Hiermee wordt aangegeven welke voorkomens er geleverd moeten\
+          \ worden.\n- actueel: levert voorkomens die nu geldig zijn (de huidige datum\
+          \ ligt tussen de begin- en eind geldigheid) en beschikbaar zijn (waarvan\
+          \ de huidige datum en tijd tussen het tijdstip registratie en tijdstip eind\
+          \ registratie in de voorziening ligt).\n- tijdreizen: levert voorkomens\
+          \ die geldig zijn aan de hand van de parameter `geldigOp` (begin geldigheid\
+          \ <= {geldigOp} < eind geldigheid) en beschikbaar zijn aan de hand van de\
+          \ parameter `beschikbaarOp` (transactie tijdstip invoeren <= {beschikbaarOp}\
+          \ < transactie tijdstip afgesloten).\n- selecteren: levert voorkomens die\
+          \ voldoen aan de criteria gespecificeerd in de parameter `inclusiefInactieve`.\n"
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          example: tijdreizen
+          default: actueel
+          enum:
+          - actueel
+          - tijdreizen
+          - selecteren
+      - name: inclusiefInactieve
+        in: query
+        description: "Een indicatie of ook inactieve voorkomens geleverd moeten worden.\n\
+          Een inactief voorkomen maakt geen deel meer uit van de geldige levenscyclus\
+          \ van een object.\nEen voorkomen kan inactief worden door bv. een correctie,\
+          \ synchronisatie of intrekking van een toekomstig voorkomen.\n"
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: boolean
+          example: true
+          default: false
+      - name: inclusiefEindStatus
+        in: query
+        description: Een indicatie of ook actuele voorkomens met een eind status geleverd
+          moeten worden.
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: boolean
+          example: true
+          default: true
+      - name: expand
+        in: query
+        description: "Hier kan aangegeven worden welke gerelateerde resources meegeleverd\
+          \ moeten worden. \nResources die gewenst zijn kunnen in de expand parameter\
+          \ kommagescheiden worden opgegeven. \nDe dot notatie wordt niet ondersteund.\
+          \ Het is dus niet mogelijk specifieke attributen van \ngerelateerde resources\
+          \ te selecteren.\n"
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: geldigOp
+        in: query
+        description: "Filtert op objecten die geldig zijn op de opgegeven datum `JJJJ-MM-DD`\n\
+          Deze parameter komt uit de API strategie, het hoofdstuk \n[Temporal](https://docs.geostandaarden.nl/api/API-Strategie-ext/#temporal).\n"
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          format: date
+          example: 2019-11-23
+      - name: beschikbaarOp
+        in: query
+        description: "Filtert op objecten die beschikbaar zijn op de opgegeven datum\
+          \ en tijd \n`YYYY-MM-DDThh:mm:ss.sss'. Hierin kunnen de seconden ':ss' en\
+          \ milliseconden \n'.sss' of alleen de milliseconden conform ISO 8601 specificatie\
+          \ worden \nweggelaten, in dat geval krijgen deze automatisch de waarde ':00'\
+          \ \nrespectievelijk '.000'. Indien er voor de milliseconden '.sss' meer\
+          \ dan 3 \ncijfers worden opgegeven, bv. '.12345', dan wordt dit afgekapt\
+          \ tot '.123'.\nDeze parameter komt uit de API strategie, het hoofdstuk \n\
+          [Temporal](https://docs.geostandaarden.nl/api/API-Strategie-ext/#temporal).\n"
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          format: date-time
+          example: 2019-11-04T12:00:00+01:00
+      - name: crs
+        in: query
+        description: |
+          CRS waarin de client de geometrie wenst te ontvangen.
+        required: false
+        style: form
+        explode: false
+        schema:
+          type: string
+          format: uri
+          enum:
+          - http://www.opengis.net/def/crs/EPSG/9.9.1/28992
+          - http://www.opengis.net/def/crs/EPSG/9.9.1/4258
+        example: http://www.opengis.net/def/crs/EPSG/9.9.1/28992
+      responses:
+        "200":
+          description: Bevraging bestuurlijkGebiedRegistraties geslaagd
+          headers:
+            api-version:
+              $ref: '#/components/headers/API-Version'
+            warning:
+              $ref: '#/components/headers/Warning'
+            Content-Crs:
+              $ref: '#/components/headers/Content-Crs'
+          content:
+            application/hal+json:
+              schema:
+                $ref: '#/components/schemas/BestuurlijkGebiedHalCollection'
+        "400":
+          description: Bad request
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+            Warning:
+              $ref: '#/components/headers/Warning'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/BadRequestProblemDetails'
+              example:
+                status: 400
+                title: Ongeldig verzoek.
+                type: https://datatracker.ietf.org/doc/html/rfc9110#name-400-bad-request
+                detail: The request could not be understood by the server due to malformed
+                  syntax. The client SHOULD NOT repeat the request without modification.
+                instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+                code: paramsRequired
+                invalid-params:
+                - type: https://www.vng.nl/realisatie/api/validaties/integer
+                  name: verblijfplaats_huisnummer
+                  code: integer
+                  reason: Waarde is geen geldige integer.
+        "401":
+          description: Unauthorized. Mogelijk is er een ongeldige `X-Api-Key` header
+            meegestuurd.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+            Warning:
+              $ref: '#/components/headers/Warning'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ExtendedProblemDetails'
+              example:
+                status: 401
+                title: Niet correct geauthenticeerd.
+                type: https://datatracker.ietf.org/doc/html/rfc9110#name-401-unauthorized
+                detail: The request requires user authentication. The response MUST
+                  include a WWW-Authenticate header field (section 14.47) containing
+                  a challenge applicable to the requested resource.
+                instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+                code: authentication
+        "403":
+          description: Forbidden. U heeft geen rechten om deze URL te benaderen.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+            Warning:
+              $ref: '#/components/headers/Warning'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ExtendedProblemDetails'
+              example:
+                status: 403
+                title: U bent niet geautoriseerd voor deze operatie.
+                type: https://datatracker.ietf.org/doc/html/rfc9110#name-403-forbidden
+                detail: "The server understood the request, but is refusing to fulfill\
+                  \ it."
+                instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+                code: autorisation
+        "404":
+          description: Not found.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+            Warning:
+              $ref: '#/components/headers/Warning'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ExtendedProblemDetails'
+              example:
+                status: 404
+                title: Opgevraagde resource bestaat niet.
+                type: https://datatracker.ietf.org/doc/html/rfc9110#name-404-not-found
+                detail: The server has not found anything matching the Request-URI.
+                instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+                code: notFound
+        "405":
+          description: Method not allowed.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+            Warning:
+              $ref: '#/components/headers/Warning'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ExtendedProblemDetails'
+              example:
+                status: 405
+                title: Methode niet toegestaan
+                type: https://datatracker.ietf.org/doc/html/rfc9110#name-405-method-not-allowed
+                detail: The method specified in the Request-Line is not allowed for
+                  the resource identified by the Request-URI.
+                instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+                code: methodNotAllowed
+        "406":
+          description: Not Acceptable. U heeft waarschijnlijk een gewenst formaat
+            met de `Accept` header verstuurd welke niet wordt ondersteund.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+            Warning:
+              $ref: '#/components/headers/Warning'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ExtendedProblemDetails'
+              example:
+                status: 406
+                title: Gevraagde contenttype wordt niet ondersteund.
+                type: https://datatracker.ietf.org/doc/html/rfc9110#name-406-not-acceptable
+                detail: The resource identified by the request is only capable of
+                  generating response entities which have content characteristics
+                  not acceptable according to the accept headers sent in the request
+                instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+                code: notAcceptable
+        "412":
+          description: Precondition failed.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+            Warning:
+              $ref: '#/components/headers/Warning'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ExtendedProblemDetails'
+              example:
+                status: 412
+                title: Niet voldaan aan vooraf gestelde voorwaarde
+                type: https://datatracker.ietf.org/doc/html/rfc9110#name-412-precondition-failed
+                detail: The precondition given in one or more of the request-header
+                  fields evaluated to false when it was tested on the server.
+                instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+                code: preconditionFailed
+        "429":
+          description: Too many requests.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+            Warning:
+              $ref: '#/components/headers/Warning'
+            RateLimit:
+              $ref: '#/components/headers/RateLimit'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimit-Policy'
+            Retry-After:
+              $ref: '#/components/headers/Retry-After'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ExtendedProblemDetails'
+              example:
+                status: 429
+                title: Te veel verzoeken
+                type: https://datatracker.ietf.org/doc/html/rfc6585
+                detail: The user has sent too many requests in a given amount of time
+                  (rate limiting).
+                instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+                code: tooManyRequests
+        "500":
+          description: Internal server error.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+            Warning:
+              $ref: '#/components/headers/Warning'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ExtendedProblemDetails'
+              example:
+                status: 500
+                title: Interne server fout.
+                type: https://datatracker.ietf.org/doc/html/rfc9110#name-500-internal-server-error
+                detail: The server encountered an unexpected condition which prevented
+                  it from fulfilling the request.
+                instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+                code: serverError
+        "503":
+          description: Service Unavailable. Er vindt mogelijk (gepland) onderhoud
+            of een storing plaats.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+            Warning:
+              $ref: '#/components/headers/Warning'
+            Retry-After:
+              description: Tijdstip waarop verwacht wordt dat de service weer beschikbaar
+                zal zijn.
+              style: simple
+              explode: false
+              schema:
+                type: string
+                format: date-time
+              x-example: "Sun, 28 Nov 2017 16:41:41 GMT"
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ExtendedProblemDetails'
+              example:
+                status: 503
+                title: "Bronservice {bron} is tijdelijk niet beschikbaar."
+                type: https://datatracker.ietf.org/doc/html/rfc9110#name-503-service-unavailable
+                detail: The service is currently unable to handle the request due
+                  to a temporary overloading or maintenance of the server.
+                instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+                code: notAvailable
+        default:
+          description: Er is een onverwachte fout opgetreden.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+            Warning:
+              $ref: '#/components/headers/Warning'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ExtendedProblemDetails'
+      security:
+      - apiKeyBVBG: []
+  /bestuurlijke-gebieden/{objectIdentificatie}/registraties/{registratieIdentificatie}:
+    get:
+      tags:
+      - Bestuurlijk gebied
+      summary: zoeken van ��n specifieke bestuurlijk gebied registratie (versie of
+        voorkomen)
+      description: "Zoeken van ��n specifieke registratie van een bestuurlijk gebied.\n\
+        \nOm gerelateerde resources mee te leveren kan de expand parameter gebruikt\
+        \ worden, zie \n[functionele specificatie expand](https://github.com/kadaster/bvbg-bevraging-api/blob/master/Documentatie/Features/expand.feature).\n"
+      operationId: bestuurlijkGebiedRegistratie
+      parameters:
+      - name: objectIdentificatie
+        in: path
+        description: De identificatie van een bestuurlijk gebied object.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: registratieIdentificatie
+        in: path
+        description: De identificatie van een registratie (versie of voorkomen) van
+          een bestuurlijke gebied object.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: type
+        in: query
+        description: Type van een bestuurlijke gebied.
+        required: true
+        style: form
+        explode: true
+        schema:
+          $ref: '#/components/schemas/BestuurlijkGebiedType'
+      - name: crs
+        in: query
+        description: |
+          CRS waarin de client de geometrie wenst te ontvangen.
+        required: false
+        style: form
+        explode: false
+        schema:
+          type: string
+          format: uri
+          enum:
+          - http://www.opengis.net/def/crs/EPSG/9.9.1/28992
+          - http://www.opengis.net/def/crs/EPSG/9.9.1/4258
+        example: http://www.opengis.net/def/crs/EPSG/9.9.1/28992
+      - name: expand
+        in: query
+        description: "Hier kan aangegeven worden welke gerelateerde resources meegeleverd\
+          \ moeten worden. \nResources die gewenst zijn kunnen in de expand parameter\
+          \ kommagescheiden worden opgegeven. \nDe dot notatie wordt niet ondersteund.\
+          \ Het is dus niet mogelijk specifieke attributen van \ngerelateerde resources\
+          \ te selecteren.\n"
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Bevraging bestuurlijkGebiedRegistratie geslaagd
+          headers:
+            api-version:
+              $ref: '#/components/headers/API-Version'
+            warning:
+              $ref: '#/components/headers/Warning'
+            Content-Crs:
+              $ref: '#/components/headers/Content-Crs'
+          content:
+            application/hal+json:
+              schema:
+                $ref: '#/components/schemas/BestuurlijkGebiedHal'
+        "400":
+          description: Bad request
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+            Warning:
+              $ref: '#/components/headers/Warning'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/BadRequestProblemDetails'
+              example:
+                status: 400
+                title: Ongeldig verzoek.
+                type: https://datatracker.ietf.org/doc/html/rfc9110#name-400-bad-request
+                detail: The request could not be understood by the server due to malformed
+                  syntax. The client SHOULD NOT repeat the request without modification.
+                instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+                code: paramsRequired
+                invalid-params:
+                - type: https://www.vng.nl/realisatie/api/validaties/integer
+                  name: verblijfplaats_huisnummer
+                  code: integer
+                  reason: Waarde is geen geldige integer.
+        "401":
+          description: Unauthorized. Mogelijk is er een ongeldige `X-Api-Key` header
+            meegestuurd.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+            Warning:
+              $ref: '#/components/headers/Warning'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ExtendedProblemDetails'
+              example:
+                status: 401
+                title: Niet correct geauthenticeerd.
+                type: https://datatracker.ietf.org/doc/html/rfc9110#name-401-unauthorized
+                detail: The request requires user authentication. The response MUST
+                  include a WWW-Authenticate header field (section 14.47) containing
+                  a challenge applicable to the requested resource.
+                instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+                code: authentication
+        "403":
+          description: Forbidden. U heeft geen rechten om deze URL te benaderen.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+            Warning:
+              $ref: '#/components/headers/Warning'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ExtendedProblemDetails'
+              example:
+                status: 403
+                title: U bent niet geautoriseerd voor deze operatie.
+                type: https://datatracker.ietf.org/doc/html/rfc9110#name-403-forbidden
+                detail: "The server understood the request, but is refusing to fulfill\
+                  \ it."
+                instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+                code: autorisation
+        "404":
+          description: Not found.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+            Warning:
+              $ref: '#/components/headers/Warning'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ExtendedProblemDetails'
+              example:
+                status: 404
+                title: Opgevraagde resource bestaat niet.
+                type: https://datatracker.ietf.org/doc/html/rfc9110#name-404-not-found
+                detail: The server has not found anything matching the Request-URI.
+                instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+                code: notFound
+        "405":
+          description: Method not allowed.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+            Warning:
+              $ref: '#/components/headers/Warning'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ExtendedProblemDetails'
+              example:
+                status: 405
+                title: Methode niet toegestaan
+                type: https://datatracker.ietf.org/doc/html/rfc9110#name-405-method-not-allowed
+                detail: The method specified in the Request-Line is not allowed for
+                  the resource identified by the Request-URI.
+                instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+                code: methodNotAllowed
+        "406":
+          description: Not Acceptable. U heeft waarschijnlijk een gewenst formaat
+            met de `Accept` header verstuurd welke niet wordt ondersteund.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+            Warning:
+              $ref: '#/components/headers/Warning'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ExtendedProblemDetails'
+              example:
+                status: 406
+                title: Gevraagde contenttype wordt niet ondersteund.
+                type: https://datatracker.ietf.org/doc/html/rfc9110#name-406-not-acceptable
+                detail: The resource identified by the request is only capable of
+                  generating response entities which have content characteristics
+                  not acceptable according to the accept headers sent in the request
+                instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+                code: notAcceptable
+        "412":
+          description: Precondition failed.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+            Warning:
+              $ref: '#/components/headers/Warning'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ExtendedProblemDetails'
+              example:
+                status: 412
+                title: Niet voldaan aan vooraf gestelde voorwaarde
+                type: https://datatracker.ietf.org/doc/html/rfc9110#name-412-precondition-failed
+                detail: The precondition given in one or more of the request-header
+                  fields evaluated to false when it was tested on the server.
+                instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+                code: preconditionFailed
+        "429":
+          description: Too many requests.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+            Warning:
+              $ref: '#/components/headers/Warning'
+            RateLimit:
+              $ref: '#/components/headers/RateLimit'
+            RateLimit-Policy:
+              $ref: '#/components/headers/RateLimit-Policy'
+            Retry-After:
+              $ref: '#/components/headers/Retry-After'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ExtendedProblemDetails'
+              example:
+                status: 429
+                title: Te veel verzoeken
+                type: https://datatracker.ietf.org/doc/html/rfc6585
+                detail: The user has sent too many requests in a given amount of time
+                  (rate limiting).
+                instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+                code: tooManyRequests
+        "500":
+          description: Internal server error.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+            Warning:
+              $ref: '#/components/headers/Warning'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ExtendedProblemDetails'
+              example:
+                status: 500
+                title: Interne server fout.
+                type: https://datatracker.ietf.org/doc/html/rfc9110#name-500-internal-server-error
+                detail: The server encountered an unexpected condition which prevented
+                  it from fulfilling the request.
+                instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+                code: serverError
+        "503":
+          description: Service Unavailable. Er vindt mogelijk (gepland) onderhoud
+            of een storing plaats.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+            Warning:
+              $ref: '#/components/headers/Warning'
+            Retry-After:
+              description: Tijdstip waarop verwacht wordt dat de service weer beschikbaar
+                zal zijn.
+              style: simple
+              explode: false
+              schema:
+                type: string
+                format: date-time
+              x-example: "Sun, 28 Nov 2017 16:41:41 GMT"
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ExtendedProblemDetails'
+              example:
+                status: 503
+                title: "Bronservice {bron} is tijdelijk niet beschikbaar."
+                type: https://datatracker.ietf.org/doc/html/rfc9110#name-503-service-unavailable
+                detail: The service is currently unable to handle the request due
+                  to a temporary overloading or maintenance of the server.
+                instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+                code: notAvailable
+        default:
+          description: Er is een onverwachte fout opgetreden.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/API-Version'
+            Warning:
+              $ref: '#/components/headers/Warning'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ExtendedProblemDetails'
+      security:
+      - apiKeyBVBG: []
+  /crss:
+    get:
+      tags:
+      - CRS discovery
+      summary: Een lijst van de ondersteunde en opgeslagen CRS-en.
+      description: "Deze endpoint levert een property `crs` met een lijst van ondersteunde\
+        \ \nen een property `storageCrs` met een lijst met opgeslagen CRS-en.\nDe\
+        \ lijsten gelden globaal voor de hele API.\n"
+      operationId: getCRSs
+      responses:
+        "200":
+          description: Bevraging getCRSs geslaagd
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Crss'
+        default:
+          description: Onverwacht probleem
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ExtendedProblemDetails'
+      security:
+      - apiKeyBVBG: []
+  /info:
+    get:
+      tags:
+      - Algemene informatie
+      summary: Algemene info van de Basisvoorziening Bestuurlijke Gebieden (BVBG)
+        Bevragen API
+      operationId: getInfo
+      responses:
+        "200":
+          description: Bevraging getInfo geslaagd
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/API-info'
+        default:
+          description: Onverwacht probleem
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ExtendedProblemDetails'
+      security:
+      - apiKeyBVBG: []
+components:
+  schemas:
+    API-info:
+      title: API-info
+      type: object
+      properties:
+        api-name:
+          type: string
+          description: De naam van de API.
+        api-version:
+          type: string
+          description: Versie van de API.
+        api-description:
+          type: string
+          description: Omschrijving van de API.
+        informationmodel:
+          type: string
+          description: Naam van het informatiemodel dat als basis is genomen voor
+            deze API.
+          example: IMBG
+        informationmodel-version:
+          type: string
+          description: Versie van het logische informatiemodel dat als basis is genomen
+            voor deze API.
+          example: v20260618
+        informationmodel-location:
+          type: string
+          description: Locatie (URI) van het logische informatiemodel die als basis
+            is genomen voor deze API.
+          format: URI
+      description: Algemene informatie voor gebruikers van de API.
+    AansluitendeZone:
+      title: AansluitendeZone
+      description: "definitie: Het gebied buiten en grenzend aan de territoriale zee\
+        \ dat zich niet verder uitstrekt dan 24 zeemijlen vanaf de laagwaterlijn.\
+        \ begrip: http://begrippen.geostandaarden.nl/bg/id/begrip/nederlandse_aansluitende_zone"
+      allOf:
+      - $ref: '#/components/schemas/MaritiemeZone'
+      - required:
+        - isAansluitendeZoneVan
+        type: object
+        properties:
+          isAansluitendeZoneVan:
+            type: string
+            description: "definitie: Relatie die aangeeft dat dit object een aansluitende\
+              \ zone van een regionaal openbaar lichaam is."
+    AansluitendeZoneHal:
+      allOf:
+      - $ref: '#/components/schemas/AansluitendeZoneHalBasis'
+      - properties:
+          _embedded:
+            $ref: '#/components/schemas/AansluitendeZone_embedded'
+    AansluitendeZoneHalBasis:
+      allOf:
+      - $ref: '#/components/schemas/AansluitendeZone'
+      - properties:
+          _links:
+            $ref: '#/components/schemas/AansluitendeZone_links'
+    AansluitendeZone_embedded:
+      type: object
+      properties:
+        isAansluitendeZoneVan:
+          $ref: '#/components/schemas/Rijk'
+    AansluitendeZone_links:
+      required:
+      - self
+      type: object
+      properties:
+        self:
+          $ref: '#/components/schemas/HalLink'
+        isAansluitendeZoneVan:
+          $ref: '#/components/schemas/HalLink'
+    Actor:
+      title: Actor
+      type: object
+      description: "definitie: Een actor is een entiteit die verantwoordelijk is voor\
+        \ het plaatsvinden van een activiteit, het bestaan van een entiteit, of voor\
+        \ de activiteit van een andere actor."
+    BadRequestProblemDetails:
+      allOf:
+      - $ref: '#/components/schemas/ExtendedProblemDetails'
+      - type: object
+        properties:
+          invalid-params:
+            type: array
+            items:
+              $ref: '#/components/schemas/InvalidParams'
+    Bbox_1:
+      title: Bbox
+      maxItems: 4
+      minItems: 4
+      type: array
+      description: "Voor een definitie van bbox, zie [OGC API Features specificatie\
+        \ - bbox \ndefinitie](https://docs.ogc.org/is/17-069r3/17-069r3.html#_parameter_bbox).\n\
+        Co�rdinaten worden als volgt opgegeven: linksonder x, linksonder y, \nrechtsboven\
+        \ x, rechtsboven y. \n"
+      example:
+      - 196733.51
+      - 439931.89
+      - 196833.51
+      - 440031.89
+      items:
+        type: number
+    BestuurlijkGebied:
+      title: BestuurlijkGebied
+      description: "definitie: Een bestuurlijk gebied is een registratieve ruimte\
+        \ die op basis van wet- of regelgeving als eenheid geldt van bestuurlijke\
+        \ verantwoordelijkheid. begrip: http://begrippen.geostandaarden.nl/bg/id/begrip/bestuurlijk_gebied"
+      allOf:
+      - $ref: '#/components/schemas/RegistratieveRuimte'
+      - required:
+        - domein
+        - geometrie
+        - geregistreerdMet
+        - identificatie
+        type: object
+        properties:
+          domein:
+            pattern: "^[a-zA-Z0-9_,.:/-]+$"
+            type: string
+            description: "definitie: Aanduiding van het domein waarbinnen de identificatie\
+              \ uniek is. begrip: http://definities.geostandaarden.nl/nen3610-2022/id/begrip/domein"
+          geometrie:
+            $ref: '#/components/schemas/VlakOfMultivlak'
+          geometrieZonderBinnenwateren:
+            $ref: '#/components/schemas/VlakOfMultivlak'
+          identificatie:
+            pattern: "^[a-zA-Z0-9_,.:/-]+$"
+            type: string
+            description: "definitie: Unieke identificatiecode van een informatieobject\
+              \ binnen de context van een registratie. begrip: http://definities.geostandaarden.nl/nen3610-2022/id/begrip/identificatie"
+          naam:
+            type: string
+            description: "definitie: Naam van een object."
+          geregistreerdMet:
+            $ref: '#/components/schemas/Registratie'
+        discriminator:
+          propertyName: type
+    BestuurlijkGebiedHal:
+      title: BestuurlijkGebiedHal
+      type: object
+      properties:
+        _links:
+          $ref: '#/components/schemas/HalCollectionLinks'
+        gemeentegebied:
+          $ref: '#/components/schemas/GemeentegebiedHal'
+        provinciegebied:
+          $ref: '#/components/schemas/ProvinciegebiedHal'
+        landgebied:
+          $ref: '#/components/schemas/LandgebiedHal'
+        veiligheidsregiogebied:
+          $ref: '#/components/schemas/VeiligheidsregiogebiedHal'
+        waterschapsgebied:
+          $ref: '#/components/schemas/WaterschapsgebiedHal'
+        territorialeZee:
+          $ref: '#/components/schemas/TerritorialeZeeHal'
+        aansluitendeZone:
+          $ref: '#/components/schemas/AansluitendeZoneHal'
+        exclusieveEconomischeZone:
+          $ref: '#/components/schemas/ExclusieveEconomischeZoneHal'
+        continentaalPlat:
+          $ref: '#/components/schemas/ContinentaalPlatHal'
+      description: "Een bestuurlijk gebied kan een gemeentegebied, provinciegebied,\
+        \ landgebied, \nveiligheidsregiogebied, waterschapsgebied, territorial zee,\
+        \ aansluitende zone, \nexclusieve economische zone of continentaal plat zijn.\n"
+    BestuurlijkGebiedHalCollection:
+      type: object
+      properties:
+        _embedded:
+          $ref: '#/components/schemas/BestuurlijkGebiedHalCollectionEmbedded'
+        _links:
+          $ref: '#/components/schemas/HalCollectionLinks'
+    BestuurlijkGebiedHalCollectionEmbedded:
+      type: object
+      properties:
+        registraties:
+          minItems: 1
+          type: array
+          items:
+            $ref: '#/components/schemas/BestuurlijkGebiedHal'
+    BestuurlijkGebiedType:
+      type: string
+      enum:
+      - Gemeentegebied
+      - Provinciegebied
+      - Landgebied
+      - Veiligheidsregiogebied
+      - Waterschapsgebied
+      - TerritorialeZee
+      - AansluitendeZone
+      - ExclusieveEconomischeZone
+      - ContinentaalPlat
+    BestuurlijkeGebiedenHalCollection:
+      type: object
+      properties:
+        _embedded:
+          $ref: '#/components/schemas/BestuurlijkeGebiedenHalCollectionEmbedded'
+        _links:
+          $ref: '#/components/schemas/HalPaginationLinks'
+    BestuurlijkeGebiedenHalCollectionEmbedded:
+      type: object
+      properties:
+        bestuurlijkeGebieden:
+          type: array
+          items:
+            $ref: '#/components/schemas/BestuurlijkGebiedHal'
+    Brondocument:
+      title: Brondocument
+      description: "definitie: Een brondocument is een entiteit in de vorm van een\
+        \ document."
+      allOf:
+      - $ref: '#/components/schemas/Entiteit'
+      - required:
+        - identificatie
+        type: object
+        properties:
+          documentdatum:
+            type: string
+            description: "definitie: De datum van het brondocument op basis waarvan\
+              \ een opname, mutatie of een verwijdering van gegevens ten aanzien van\
+              \ een entiteit heeft plaatsgevonden."
+            format: date
+          identificatie:
+            type: string
+            description: "definitie: Identificatie van een entiteit."
+    ContinentaalPlat:
+      title: ContinentaalPlat
+      description: "definitie: Het onder de Noordzee gelegen deel van de zeebodem\
+        \ en de ondergrond daarvan, waarop het Koninkrijk soevereine rechten heeft,\
+        \ en gelegen is buiten en grenzend aan de territoriale zee. begrip: http://begrippen.geostandaarden.nl/bg/id/begrip/nederlandse_continentaal_plat"
+      allOf:
+      - $ref: '#/components/schemas/MaritiemeZone'
+      - required:
+        - isContinentaalPlatVan
+        type: object
+        properties:
+          isContinentaalPlatVan:
+            type: string
+            description: "definitie: Relatie die aangeeft dat dit object een continentaal\
+              \ plat van een regionaal openbaar lichaam is."
+    ContinentaalPlatHal:
+      allOf:
+      - $ref: '#/components/schemas/ContinentaalPlatHalBasis'
+      - properties:
+          _embedded:
+            $ref: '#/components/schemas/ContinentaalPlat_embedded'
+    ContinentaalPlatHalBasis:
+      allOf:
+      - $ref: '#/components/schemas/ContinentaalPlat'
+      - properties:
+          _links:
+            $ref: '#/components/schemas/ContinentaalPlat_links'
+    ContinentaalPlat_embedded:
+      type: object
+      properties:
+        isContinentaalPlatVan:
+          $ref: '#/components/schemas/Rijk'
+    ContinentaalPlat_links:
+      required:
+      - self
+      type: object
+      properties:
+        self:
+          $ref: '#/components/schemas/HalLink'
+        isContinentaalPlatVan:
+          $ref: '#/components/schemas/HalLink'
+    Crs:
+      type: array
+      description: "Een lijst van de door een dienst ondersteunde CRS-en conform:\
+        \ \nhttps://docs.ogc.org/is/18-058/18-058.html#_crs_identifier_list\n"
+      example:
+      - http://www.opengis.net/def/crs/OGC/1.3/CRS84
+      - http://www.opengis.net/def/crs/EPSG/0/28992
+      - http://www.opengis.net/def/crs/EPSG/0/4258
+      - http://www.opengis.net/def/crs/EPSG/0/9067
+      items:
+        type: string
+        format: uri
+        enum:
+        - http://www.opengis.net/def/crs/EPSG/0/28992
+    Crss:
+      type: object
+      properties:
+        crs:
+          $ref: '#/components/schemas/Crs'
+        storageCrs:
+          $ref: '#/components/schemas/StorageCrs'
+        storageCrsCoordinateEpoch:
+          $ref: '#/components/schemas/StorageCrsCoordinateEpoch'
+      description: "Bevat de lijsten met ondersteunde en opgeslagen CRS-en en voor\
+        \ opgeslagen\nCRS-en evt. de epoch. \n"
+    Delay-seconds:
+      type: integer
+      description: "Een positieve integer waarde die het aantal seconden wachttijd\
+        \ representeert conform RFC 9110, zie https://datatracker.ietf.org/doc/html/rfc9110#name-date-time-formats."
+      format: int64
+      example: 120
+    Entiteit:
+      title: Entiteit
+      type: object
+      description: "definitie: Een entiteit is een fysiek, digitaal, conceptueel of\
+        \ ander soort ding met een aantal vaste aspecten; entiteiten kunnen echt of\
+        \ denkbeeldig zijn."
+    ExclusieveEconomischeZone:
+      title: ExclusieveEconomischeZone
+      description: "definitie: Het gebied buiten en grenzend aan de territoriale zee\
+        \ dat zich niet verder uitstrekt dan tweehonderd zeemijlen vanaf de laagwaterlijn.\
+        \ begrip: http://begrippen.geostandaarden.nl/bg/id/begrip/nederlandse_exclusieve_economische_zone"
+      allOf:
+      - $ref: '#/components/schemas/MaritiemeZone'
+      - required:
+        - isExclusieveEconomischeZoneVan
+        type: object
+        properties:
+          isExclusieveEconomischeZoneVan:
+            type: string
+            description: "definitie: Relatie die aangeeft dat dit object een exclusieve\
+              \ economische zone van een regionaal openbaar lichaam is."
+    ExclusieveEconomischeZoneHal:
+      allOf:
+      - $ref: '#/components/schemas/ExclusieveEconomischeZoneHalBasis'
+      - properties:
+          _embedded:
+            $ref: '#/components/schemas/ExclusieveEconomischeZone_embedded'
+    ExclusieveEconomischeZoneHalBasis:
+      allOf:
+      - $ref: '#/components/schemas/ExclusieveEconomischeZone'
+      - properties:
+          _links:
+            $ref: '#/components/schemas/ExclusieveEconomischeZone_links'
+    ExclusieveEconomischeZone_embedded:
+      type: object
+      properties:
+        isExclusieveEconomischeZoneVan:
+          $ref: '#/components/schemas/Rijk'
+    ExclusieveEconomischeZone_links:
+      required:
+      - self
+      type: object
+      properties:
+        self:
+          $ref: '#/components/schemas/HalLink'
+        isExclusieveEconomischeZoneVan:
+          $ref: '#/components/schemas/HalLink'
+    ExtendedProblemDetails:
+      allOf:
+      - $ref: '#/components/schemas/ProblemDetails'
+      - type: object
+        properties:
+          code:
+            minLength: 1
+            type: string
+            description: Systeem code die het type fout aangeeft.
+    Gemeente:
+      title: Gemeente
+      description: "definitie: Een gemeente is het kleinste territoriaal openbaar\
+        \ lichaam met algemene bevoegdheden. begrip: http://begrippen.geostandaarden.nl/bg/id/begrip/gemeente"
+      allOf:
+      - $ref: '#/components/schemas/RegionaalOpenbaarLichaam'
+      - type: object
+    Gemeentegebied:
+      title: Gemeentegebied
+      description: "definitie: Bij wet afgebakend gedeelte van het grondgebied van\
+        \ Nederland, onder zeggenschap van een gemeente met diverse bestuurlijke taken,\
+        \ ingesteld op basis van artikel 123 en 124 van de Grondwet, artikel 2:1 Burgerlijk\
+        \ Wetboek en artikel 3 van de Wet algemene regels herindeling. begrip: http://begrippen.geostandaarden.nl/bg/id/begrip/gemeentegebied"
+      allOf:
+      - $ref: '#/components/schemas/BestuurlijkGebied'
+      - required:
+        - isGemeentegebiedVan
+        - ligtInProvinciegebied
+        - ligtInVeiligheidsregiogebied
+        type: object
+        properties:
+          ligtInProvinciegebied:
+            type: string
+            description: "definitie: De geometrische afbakening van het provinciegebied\
+              \ waarbinnen de geometrie van het gemeentegebied zich moet bevinden,\
+              \ en/of mee moet samenvallen."
+          isGemeentegebiedVan:
+            type: string
+            description: "definitie: Relatie die aangeeft dat dit object een gemeentegebied\
+              \ van een regionaal openbaar lichaam is."
+          ligtInVeiligheidsregiogebied:
+            type: string
+            description: "definitie: De geometrische afbakening van het veiligheidsregiogebied\
+              \ waarbinnen de geometrie van het gemeentegebied zich moet bevinden,\
+              \ en/of mee moet samenvallen."
+    GemeentegebiedHal:
+      allOf:
+      - $ref: '#/components/schemas/GemeentegebiedHalBasis'
+      - properties:
+          _embedded:
+            $ref: '#/components/schemas/Gemeentegebied_embedded'
+    GemeentegebiedHalBasis:
+      allOf:
+      - $ref: '#/components/schemas/Gemeentegebied'
+      - properties:
+          _links:
+            $ref: '#/components/schemas/Gemeentegebied_links'
+    Gemeentegebied_embedded:
+      type: object
+      properties:
+        ligtInProvinciegebied:
+          $ref: '#/components/schemas/Provinciegebied'
+        ligtInVeiligheidsregiogebied:
+          $ref: '#/components/schemas/Veiligheidsregiogebied'
+        isGemeentegebiedVan:
+          $ref: '#/components/schemas/Gemeente'
+    Gemeentegebied_links:
+      required:
+      - self
+      type: object
+      properties:
+        self:
+          $ref: '#/components/schemas/HalLink'
+        ligtInProvinciegebied:
+          $ref: '#/components/schemas/HalLink'
+        ligtInVeiligheidsregiogebied:
+          $ref: '#/components/schemas/HalLink'
+        isGemeentegebiedVan:
+          $ref: '#/components/schemas/HalLink'
+    HTTP-date:
+      pattern: "^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), \\d{2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\
+        \ \\d{4} \\d{2}:\\d{2}:\\d{2} GMT$"
+      type: string
+      description: "Een HTTP-date zoals gespecficieerd in RFC 9110, zie https://datatracker.ietf.org/doc/html/rfc9110#name-date-time-formats."
+      example: "Fri, 31 Dec 1999 23:59:59 GMT"
+    HalCollectionLinks:
+      title: HalCollectionLinks
+      type: object
+      properties:
+        self:
+          $ref: '#/components/schemas/HalLink'
+    HalLink:
+      required:
+      - href
+      type: object
+      properties:
+        href:
+          $ref: '#/components/schemas/Href'
+        templated:
+          type: boolean
+        title:
+          type: string
+          description: Voor mens leesbaar label bij de link
+      description: "Het Link Object zoals gespecificeerd in \nhttps://tools.ietf.org/html/draft-kelly-json-hal-08#section-5'\n"
+    HalPaginationLinks:
+      title: HalPaginationLinks
+      example:
+        first:
+          href: /resourcenaam?page=1
+          title: Eerste pagina
+        previous:
+          href: /resourcenaam?page=3
+          title: Vorige pagina
+        next:
+          href: /resourcenaam?page=5
+          title: Volgende pagina
+        last:
+          href: /resourcenaam?page=15
+          title: Laatste pagina
+      allOf:
+      - $ref: '#/components/schemas/HalCollectionLinks'
+      - type: object
+        properties:
+          first:
+            $ref: '#/components/schemas/HalLink'
+          previous:
+            $ref: '#/components/schemas/HalLink'
+          next:
+            $ref: '#/components/schemas/HalLink'
+          last:
+            $ref: '#/components/schemas/HalLink'
+    Href:
+      title: Href
+      type: string
+      example: "https://{base-uri}/{dienst}/{apinaam}/{major-versie}/resourcenaam/{resource-identificatie}"
+    InvalidParams:
+      title: InvalidParams
+      required:
+      - code
+      - name
+      - reason
+      type: object
+      properties:
+        type:
+          type: string
+          description: "Een url naar een beschrijving van de fout in de parameter.\
+            \ \nDe hier gerefereerde foutbeschrijving is specifieker dan type op het\
+            \ \nhoofdniveau van het bericht.\n"
+          format: uri
+        name:
+          type: string
+          description: De naam van de parameter waar de fout in zit.
+          example: geldigOp
+        code:
+          type: string
+          description: Een vaste waarde afhankelijk van het soort fout.
+          example: date
+        reason:
+          type: string
+          description: Een vaste omschrijving afhankelijk van het soort fout.
+          example: Waarde is geen geldige datum.
+      description: "Wanneer de fout is veroorzaakt door fouten in request parameters\
+        \ (of request body), \nwordt invalid-params gevuld met details over elke foute\
+        \ parameter.\nWanneer er meerdere parameters fout zijn, dan wordt er per validatiefout\
+        \ een \ninvalid-params instantie opgenomen in het antwoord. \nAlle fouten\
+        \ worden dus teruggegeven.\nEen gedetailleerde beschrijving hoe de onderstaande\
+        \ attributen ingevuld moeten \nworden staat in: foutafhandeling.feature.\n"
+    Landgebied:
+      title: Landgebied
+      description: "definitie: Gebied aan de landzijde van de basislijn als bedoeld\
+        \ in artikel 2, eerste lid, van het Verdrag van de Verenigde Naties inzake\
+        \ het recht van de zee. begrip: http://begrippen.geostandaarden.nl/bg/id/begrip/landgebied"
+      allOf:
+      - $ref: '#/components/schemas/BestuurlijkGebied'
+      - required:
+        - isLandgebiedVan
+        type: object
+        properties:
+          isLandgebiedVan:
+            type: string
+            description: "definitie: Relatie die aangeeft dat dit object een landgebied\
+              \ van een regionaal openbaar lichaam is."
+    LandgebiedHal:
+      allOf:
+      - $ref: '#/components/schemas/LandgebiedHalBasis'
+      - properties:
+          _embedded:
+            $ref: '#/components/schemas/Landgebied_embedded'
+    LandgebiedHalBasis:
+      allOf:
+      - $ref: '#/components/schemas/Landgebied'
+      - properties:
+          _links:
+            $ref: '#/components/schemas/Landgebied_links'
+    Landgebied_embedded:
+      type: object
+      properties:
+        isLandgebiedVan:
+          $ref: '#/components/schemas/Rijk'
+    Landgebied_links:
+      required:
+      - self
+      type: object
+      properties:
+        self:
+          $ref: '#/components/schemas/HalLink'
+        isLandgebiedVan:
+          $ref: '#/components/schemas/HalLink'
+    MaritiemeZone:
+      title: MaritiemeZone
+      description: "definitie: Een zeegebied, inclusief de zeebodem en de ondergrond\
+        \ daarvan, waarbinnen een kuststaat soevereiniteit, soevereine rechten of\
+        \ rechtsmacht uitoefent, zoals gedefinieerd in het Verdrag van de Verenigde\
+        \ Naties inzake het recht van de zee. begrip: http://begrippen.geostandaarden.nl/bg/id/begrip/maritieme_zone"
+      discriminator:
+        propertyName: type
+      allOf:
+      - $ref: '#/components/schemas/BestuurlijkGebied'
+      - type: object
+    MultiPolygon:
+      title: GeoJSON MultiPolygon with additional 'coordRefSys' and 'measures' members
+      required:
+      - coordinates
+      - type
+      type: object
+      properties:
+        type: {}
+        coordRefSys:
+          $ref: '#/components/schemas/coordrefsys'
+        measures:
+          $ref: '#/components/schemas/measures'
+        coordinates:
+          type: array
+          items:
+            type: array
+            items:
+              minItems: 4
+              type: array
+              items:
+                $ref: '#/components/schemas/position'
+        bbox:
+          $ref: '#/components/schemas/bbox'
+    OpenbaarLichaamUitGemeenschappelijkeRegeling:
+      title: OpenbaarLichaamUitGemeenschappelijkeRegeling
+      description: "definitie: Een organisatie die in het leven is geroepen om een\
+        \ gemeenschappelijke regeling uit te voeren uit hoofde van de Wet gemeenschappelijke\
+        \ regelingen (Wgr). begrip: http://begrippen.geostandaarden.nl/bg/id/begrip/openbaar_lichaam_uit_gemeenschappelijke_regeling"
+      discriminator:
+        propertyName: type
+      allOf:
+      - $ref: '#/components/schemas/RegionaalOpenbaarLichaam'
+      - type: object
+    Organisatie:
+      title: Organisatie
+      description: "definitie: Een organisatie is een actor in de vorm van een sociaal\
+        \ of legaal samenwerkingsverband."
+      discriminator:
+        propertyName: type
+      allOf:
+      - $ref: '#/components/schemas/Actor'
+      - type: object
+    Overheidsorganisatie:
+      title: Overheidsorganisatie
+      description: "definitie: Een organisatie die namens de overheid taken uitvoert\
+        \ en onder het gezag en toezicht van de overheid valt. begrip: http://begrippen.geostandaarden.nl/bg/id/begrip/overheidsorganisatie"
+      discriminator:
+        propertyName: type
+      allOf:
+      - $ref: '#/components/schemas/Organisatie'
+      - required:
+        - naam
+        - organisatiecode
+        - uri
+        type: object
+        properties:
+          naam:
+            type: string
+            description: "definitie: De voorkeursnaam van de organisatie"
+          officieleNaamExclSoort:
+            type: string
+            description: "definitie: De offici�le naam van de organisatie zonder soortaanduiding,\
+              \ bijvoorbeeld ''s-Gravenhage'"
+          officieleNaamInclSoort:
+            type: string
+            description: "definitie: De offici�le naam van de organisatie met soortaanduiding,\
+              \ bijvoorbeeld 'gemeente 's-Gravenhage'"
+          organisatiecode:
+            type: string
+            description: "definitie: De organisatiecode. begrip: http://begrippen.geostandaarden.nl/bg/id/begrip/organisatiecode"
+          uri:
+            pattern: "^(([^:/?#]+):)?(\\/\\/([^/?#]*))?([^?#]*)(\\?([^#]*))?(#(.*))?$"
+            type: string
+            description: "definitie: De URI van het object."
+            format: uri
+    Point:
+      title: GeoJSON Point
+      required:
+      - coordinates
+      - type
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+          - Point
+        coordinates:
+          minItems: 2
+          type: array
+          items:
+            type: number
+        bbox:
+          minItems: 4
+          type: array
+          items:
+            type: number
+    Polygon:
+      title: GeoJSON Polygon with additional 'coordRefSys' and 'measures' members
+      required:
+      - coordinates
+      - type
+      type: object
+      properties:
+        type: {}
+        coordRefSys:
+          $ref: '#/components/schemas/coordrefsys'
+        measures:
+          $ref: '#/components/schemas/measures'
+        coordinates:
+          type: array
+          items:
+            minItems: 4
+            type: array
+            items:
+              $ref: '#/components/schemas/position'
+        bbox:
+          $ref: '#/components/schemas/bbox'
+    ProblemDetails:
+      title: ProblemDetails
+      type: object
+      properties:
+        type:
+          type: string
+          description: URI naar een pagina met meer informatie over deze foutmelding
+            voor de ontwikkelaar.
+          format: uri
+          example: https://datatracker.ietf.org/doc/html/rfc9110#name-401-unauthorized
+        title:
+          type: string
+          description: De titel behorende bij de HTTP status code.
+          example: Niet correct geauthenticeerd
+        status:
+          maximum: 599
+          minimum: 100
+          type: integer
+          description: De HTTP status code.
+          example: 401
+        detail:
+          type: string
+          description: Een gedetailleerde beschrijving van de HTTP status code.
+          example: Het verzoek vereist gebruikers authenticatie.
+        instance:
+          type: string
+          description: URI van de aanroep die fout heeft veroorzaakt.
+          format: uri
+      description: "Dit type bevat een definitie van het basis JSON object voor problem\
+        \ details conform RFC 9457, zie https://datatracker.ietf.org/doc/rfc9457."
+    Provincie:
+      title: Provincie
+      description: "definitie: Een provincie is een territoriaal openbaar lichaam\
+        \ met algemene bevoegdheden tussen gemeente en Rijk. begrip: http://begrippen.geostandaarden.nl/bg/id/begrip/provincie"
+      allOf:
+      - $ref: '#/components/schemas/RegionaalOpenbaarLichaam'
+      - type: object
+    Provinciegebied:
+      title: Provinciegebied
+      description: "definitie: Bij wet afgebakend gedeelte van het grondgebied van\
+        \ Nederland, onder zeggenschap van een provincie met diverse bestuurlijke\
+        \ taken, ingesteld op basis van artikel 123 en 124 van de Grondwet, artikel\
+        \ 2:1 Burgerlijk Wetboek en artikel 13 van de Wet algemene regels herindeling.\
+        \ begrip: http://begrippen.geostandaarden.nl/bg/id/begrip/provinciegebied"
+      allOf:
+      - $ref: '#/components/schemas/BestuurlijkGebied'
+      - required:
+        - isProvinciegebiedVan
+        - ligtInLandgebied
+        type: object
+        properties:
+          ligtInLandgebied:
+            type: string
+            description: "definitie: De geometrische afbakening van het landgebied\
+              \ waarbinnen de geometrie van het provinciegebied zich moet bevinden,\
+              \ en/of mee moet samenvallen."
+          isProvinciegebiedVan:
+            type: string
+            description: "definitie: Relatie die aangeeft dat dit object een provinciegebied\
+              \ van een regionaal openbaar lichaam is."
+    ProvinciegebiedHal:
+      allOf:
+      - $ref: '#/components/schemas/ProvinciegebiedHalBasis'
+      - properties:
+          _embedded:
+            $ref: '#/components/schemas/Provinciegebied_embedded'
+    ProvinciegebiedHalBasis:
+      allOf:
+      - $ref: '#/components/schemas/Provinciegebied'
+      - properties:
+          _links:
+            $ref: '#/components/schemas/Provinciegebied_links'
+    Provinciegebied_embedded:
+      type: object
+      properties:
+        ligtInLandGebied:
+          $ref: '#/components/schemas/Landgebied'
+        isProvinciegebiedVan:
+          $ref: '#/components/schemas/Provincie'
+    Provinciegebied_links:
+      required:
+      - self
+      type: object
+      properties:
+        self:
+          $ref: '#/components/schemas/HalLink'
+        ligtInLandGebied:
+          $ref: '#/components/schemas/HalLink'
+        isProvinciegebiedVan:
+          $ref: '#/components/schemas/HalLink'
+    RegionaalOpenbaarLichaam:
+      title: RegionaalOpenbaarLichaam
+      description: "definitie: Een regionaal openbaar lichaam is, in de bestuurlijke\
+        \ indeling van het Koninkrijk der Nederlanden, een overheid die wettelijk\
+        \ bepaalde taken uitvoert binnen een bepaald ruimtelijk gebied. begrip: http://begrippen.geostandaarden.nl/bg/id/begrip/regionaal_openbaar_lichaam"
+      discriminator:
+        propertyName: type
+      allOf:
+      - $ref: '#/components/schemas/Overheidsorganisatie'
+      - type: object
+    Registratie:
+      title: Registratie
+      description: "definitie: Vastlegging van een versie van een set gegevens. begrip:\
+        \ http://definities.geostandaarden.nl/nen3610-2022/id/begrip/objectregistratie"
+      allOf:
+      - $ref: '#/components/schemas/Entiteit'
+      - required:
+        - beeindigd
+        - beginGeldigheid
+        - statusRegistratie
+        - tijdstipRegistratie
+        - versie
+        type: object
+        properties:
+          beeindigd:
+            type: boolean
+          beginGeldigheid:
+            type: string
+            description: "definitie: Start van de periode waarop deze versie van het\
+              \ informatieobject geldig is. begrip: http://definities.geostandaarden.nl/nen3610-2022/id/begrip/begin_geldigheid"
+            format: date
+          eindGeldigheid:
+            type: string
+            description: "definitie: Eind van de periode waarop deze versie van het\
+              \ informatieobject geldig is. De periode is tot aan deze tijdsaanduiding.\
+              \ Wanneer deze waarde niet is ingevuld, is de versie nog geldig. begrip:\
+              \ http://definities.geostandaarden.nl/nen3610-2022/id/begrip/eind_geldigheid"
+            format: date
+          eindRegistratie:
+            type: string
+            description: "definitie: Eind van de periode dat deze versie van het informatieobject\
+              \ actueel is in de registratie. De periode is tot aan deze tijdsaanduiding.\
+              \ Wanneer deze waarde niet is ingevuld, is de versie nog actueel. begrip:\
+              \ http://definities.geostandaarden.nl/nen3610-2022/id/begrip/eind_registratie"
+            format: date-time
+          statusRegistratie:
+            $ref: '#/components/schemas/StatusRegistratie'
+          tijdstipRegistratie:
+            type: string
+            description: "definitie: Tijdsaanduiding van het moment waarop deze versie\
+              \ van het informatieobject is opgenomen in de registratie. begrip: http://definities.geostandaarden.nl/nen3610-2022/id/begrip/tijdstip_registratie"
+            format: date-time
+          versie:
+            type: integer
+            description: "definitie: Versieaanduiding van een informatieobject. begrip:\
+              \ http://definities.geostandaarden.nl/nen3610-2022/id/begrip/versie"
+          afgeleidVan:
+            uniqueItems: true
+            type: array
+            description: "definitie: Een afleiding is een transformatie van een entiteit\
+              \ naar een andere, een update van een entiteit die resulteert in een\
+              \ nieuwe entiteit, of de constructie van een nieuwe entiteit op basis\
+              \ van een reeds bestaande entiteit."
+            items:
+              $ref: '#/components/schemas/Brondocument'
+    RegistratieveRuimte:
+      title: RegistratieveRuimte
+      required:
+      - status
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/StatusRegistratieveRuimte'
+      description: "definitie: Op basis van wet- of regelgeving afgebakende ruimte\
+        \ die als eenheid geldt van politiek-bestuurlijke verantwoordelijkheid of\
+        \ voor bedrijfsvoering. begrip: http://begrippen.geostandaarden.nl/bg/id/begrip/registratieve_ruimte"
+      discriminator:
+        propertyName: type
+    Retry-After:
+      oneOf:
+      - $ref: '#/components/schemas/HTTP-date'
+      - $ref: '#/components/schemas/Delay-seconds'
+    Rijk:
+      title: Rijk
+      description: "definitie: De klasse Rijk is de (singleton-) klasse van onderdelen\
+        \ van de Nederlandse overheid die wettelijke taken hebben op landelijk niveau:\
+        \ de ?centrale overheid?. begrip: http://begrippen.geostandaarden.nl/bg/id/begrip/rijk"
+      allOf:
+      - $ref: '#/components/schemas/RegionaalOpenbaarLichaam'
+      - type: object
+    StatusRegistratie:
+      title: StatusRegistratie
+      type: string
+      description: "definitie: De status van de registratie van een informatieobject."
+      enum:
+      - Actief
+      - Afgevoerd
+    StatusRegistratieveRuimte:
+      title: StatusRegistratieveRuimte
+      type: string
+      description: "definitie: Fasen van de levenscycli van een registratieve ruimte.\
+        \ begrip: http://begrippen.geostandaarden.nl/bg/id/begrip/levensfase"
+      enum:
+      - Vastgesteld
+      - Ingetrokken
+    StorageCrs:
+      type: array
+      description: "Een deelverzameling uit de lijst van de door de dienst ondersteunde\
+        \ CRS-en conform\nhttps://docs.ogc.org/is/18-058/18-058.html#_storage_crs,\
+        \ \nwaarvoor bij het opvragen geen CRS tranformatie meer uitgevoerd hoeft\
+        \ te worden.\n"
+      example:
+      - http://www.opengis.net/def/crs/OGC/1.3/CRS84
+      - http://www.opengis.net/def/crs/EPSG/0/28992
+      - http://www.opengis.net/def/crs/EPSG/0/4258
+      items:
+        type: string
+        format: uri
+        enum:
+        - http://www.opengis.net/def/crs/EPSG/0/28992
+    StorageCrsCoordinateEpoch:
+      type: number
+      description: "Het tijdstip waarop co�rdinaten in de verzameling worden gekoppeld\
+        \ aan het \ndynamische co�rdinatenreferentiesysteem in 'storageCrs'. Dit systeem\
+        \ kan \nworden gebruikt om kenmerken uit een verzameling op te halen zonder\
+        \ dat \neen co�rdinaten epoch hoeft te worden gewijzigd. Dit wordt uitgedrukt\
+        \ als \neen decimaal jaar in de Gregoriaanse kalender.\n"
+    TerritorialeZee:
+      title: TerritorialeZee
+      description: "definitie: Het gebied vanaf de laagwaterlijn tot 12 zeemijl uit\
+        \ de kust dat behoort bij het Rijk. begrip: http://begrippen.geostandaarden.nl/bg/id/begrip/nederlandse_territoriale_zee"
+      allOf:
+      - $ref: '#/components/schemas/MaritiemeZone'
+      - required:
+        - isTerritorialeZeeVan
+        type: object
+        properties:
+          isTerritorialeZeeVan:
+            type: string
+            description: "definitie: Relatie die aangeeft dat dit object een territoriale\
+              \ zee van een regionaal openbaar lichaam is."
+    TerritorialeZeeHal:
+      allOf:
+      - $ref: '#/components/schemas/TerritorialeZeeHalBasis'
+      - properties:
+          _embedded:
+            $ref: '#/components/schemas/TerritorialeZee_embedded'
+    TerritorialeZeeHalBasis:
+      allOf:
+      - $ref: '#/components/schemas/TerritorialeZee'
+      - properties:
+          _links:
+            $ref: '#/components/schemas/TerritorialeZee_links'
+    TerritorialeZee_embedded:
+      type: object
+      properties:
+        isTerritorialeZeeVan:
+          $ref: '#/components/schemas/Rijk'
+    TerritorialeZee_links:
+      required:
+      - self
+      type: object
+      properties:
+        self:
+          $ref: '#/components/schemas/HalLink'
+        isTerritorialeZeeVan:
+          $ref: '#/components/schemas/HalLink'
+    Veiligheidsregio:
+      title: Veiligheidsregio
+      description: "definitie: Een veiligheidsregio is een openbaar lichaam voor de\
+        \ samenwerking door verschillende besturen en diensten ten aanzien van taken\
+        \ op het terrein van brandweerzorg, rampenbeheersing, crisisbeheersing, geneeskundige\
+        \ hulpverlening en handhaving van de openbare orde en veiligheid. begrip:\
+        \ http://begrippen.geostandaarden.nl/bg/id/begrip/veiligheidsregio"
+      allOf:
+      - $ref: '#/components/schemas/OpenbaarLichaamUitGemeenschappelijkeRegeling'
+      - type: object
+    Veiligheidsregiogebied:
+      title: Veiligheidsregiogebied
+      description: "definitie: Bij wet afgebakend gedeelte van het grondgebied van\
+        \ Nederland, onder zeggenschap van een veiligheidsregio met diverse bestuurlijke\
+        \ taken, ingesteld op basis van artikel 9 van de Wet Veiligheidsregio?s. begrip:\
+        \ http://begrippen.geostandaarden.nl/bg/id/begrip/veiligheidsregiogebied"
+      allOf:
+      - $ref: '#/components/schemas/BestuurlijkGebied'
+      - required:
+        - isVeiligheidsregiogebiedVan
+        type: object
+        properties:
+          isVeiligheidsregiogebiedVan:
+            type: string
+            description: "definitie: Relatie die aangeeft dat dit object een veiligheidsregiogebied\
+              \ van een regionaal openbaar lichaam is."
+    VeiligheidsregiogebiedHal:
+      allOf:
+      - $ref: '#/components/schemas/VeiligheidsregiogebiedHalBasis'
+      - properties:
+          _embedded:
+            $ref: '#/components/schemas/Veiligheidsregiogebied_embedded'
+    VeiligheidsregiogebiedHalBasis:
+      allOf:
+      - $ref: '#/components/schemas/Veiligheidsregiogebied'
+      - properties:
+          _links:
+            $ref: '#/components/schemas/Veiligheidsregiogebied_links'
+    Veiligheidsregiogebied_embedded:
+      type: object
+      properties:
+        isVeiligheidsregiogebiedVan:
+          $ref: '#/components/schemas/Veiligheidsregio'
+    Veiligheidsregiogebied_links:
+      required:
+      - self
+      type: object
+      properties:
+        self:
+          $ref: '#/components/schemas/HalLink'
+        isVeiligheidsregiogebiedVan:
+          $ref: '#/components/schemas/HalLink'
+    VlakOfMultivlak:
+      title: VlakOfMultivlak
+      description: Keuze uit een vlak- of multivlakgeometrie.
+      oneOf:
+      - $ref: '#/components/schemas/MultiPolygon'
+      - $ref: '#/components/schemas/Polygon'
+    Waterschap:
+      title: Waterschap
+      description: "definitie: Een waterschap is een territoriaal openbaar lichaam\
+        \ dat uitsluitend bevoegd is met betrekking tot de waterhuishouding. begrip:\
+        \ http://begrippen.geostandaarden.nl/bg/id/begrip/waterschap"
+      allOf:
+      - $ref: '#/components/schemas/RegionaalOpenbaarLichaam'
+      - type: object
+    Waterschapsgebied:
+      title: Waterschapsgebied
+      description: "definitie: Bij wet afgebakend gedeelte van het grondgebied van\
+        \ Nederland, onder zeggenschap van een waterschap welke de waterstaatskundige\
+        \ verzorging van dat gebied ten doel heeft, ingesteld op basis van artikel\
+        \ 133 van de Grondwet en de Waterschapswet. begrip: http://begrippen.geostandaarden.nl/bg/id/begrip/waterschapsgebied"
+      allOf:
+      - $ref: '#/components/schemas/BestuurlijkGebied'
+      - required:
+        - isWaterschapsgebiedVan
+        type: object
+        properties:
+          isWaterschapsgebiedVan:
+            type: string
+            description: "definitie: Relatie die aangeeft dat dit object een waterschapsgebied\
+              \ van een regionaal openbaar lichaam is."
+    WaterschapsgebiedHal:
+      allOf:
+      - $ref: '#/components/schemas/WaterschapsgebiedHalBasis'
+      - properties:
+          _embedded:
+            $ref: '#/components/schemas/Waterschapsgebied_embedded'
+    WaterschapsgebiedHalBasis:
+      allOf:
+      - $ref: '#/components/schemas/Waterschapsgebied'
+      - properties:
+          _links:
+            $ref: '#/components/schemas/Waterschapsgebied_links'
+    Waterschapsgebied_embedded:
+      type: object
+      properties:
+        isWaterschapsgebiedVan:
+          $ref: '#/components/schemas/Waterschap'
+    Waterschapsgebied_links:
+      required:
+      - self
+      type: object
+      properties:
+        self:
+          $ref: '#/components/schemas/HalLink'
+        isWaterschapsgebiedVan:
+          $ref: '#/components/schemas/HalLink'
+    bbox:
+      oneOf:
+      - $ref: '#/components/schemas/bbox2d'
+      - $ref: '#/components/schemas/bbox3d'
+    bbox2d:
+      maxItems: 4
+      minItems: 4
+      type: array
+      items:
+        type: number
+    bbox3d:
+      maxItems: 6
+      minItems: 6
+      type: array
+      items:
+        type: number
+    coordrefsys:
+      title: the value of the 'coordRefSys' member
+      description: This JSON Schema is part of JSON-FG version 1.0.0.
+      oneOf:
+      - $ref: '#/components/schemas/single-refsys'
+      - minItems: 2
+        type: array
+        items:
+          $ref: '#/components/schemas/single-refsys'
+    measures:
+      title: the value of the 'measures' member
+      required:
+      - enabled
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        unit:
+          type: string
+        description:
+          type: string
+      description: This JSON Schema is part of JSON-FG version 1.0.0.
+    position:
+      maxItems: 4
+      minItems: 2
+      type: array
+      items:
+        type: number
+    refsys-byref:
+      required:
+      - href
+      - type
+      type: object
+      properties:
+        type:
+          type: string
+        href:
+          type: string
+          format: uri-reference
+        epoch:
+          type: number
+    refsys-custom:
+      required:
+      - type
+      type: object
+      properties:
+        type:
+          type: string
+          not: {}
+    refsys-simpleref:
+      type: string
+      format: uri-reference
+    single-refsys:
+      oneOf:
+      - $ref: '#/components/schemas/refsys-simpleref'
+      - $ref: '#/components/schemas/refsys-byref'
+      - $ref: '#/components/schemas/refsys-custom'
+  responses:
+    "400":
+      description: Bad request
+      headers:
+        API-Version:
+          $ref: '#/components/headers/API-Version'
+        Warning:
+          $ref: '#/components/headers/Warning'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/BadRequestProblemDetails'
+          example:
+            status: 400
+            title: Ongeldig verzoek.
+            type: https://datatracker.ietf.org/doc/html/rfc9110#name-400-bad-request
+            detail: The request could not be understood by the server due to malformed
+              syntax. The client SHOULD NOT repeat the request without modification.
+            instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+            code: paramsRequired
+            invalid-params:
+            - type: https://www.vng.nl/realisatie/api/validaties/integer
+              name: verblijfplaats_huisnummer
+              code: integer
+              reason: Waarde is geen geldige integer.
+    "401":
+      description: Unauthorized. Mogelijk is er een ongeldige `X-Api-Key` header meegestuurd.
+      headers:
+        API-Version:
+          $ref: '#/components/headers/API-Version'
+        Warning:
+          $ref: '#/components/headers/Warning'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ExtendedProblemDetails'
+          example:
+            status: 401
+            title: Niet correct geauthenticeerd.
+            type: https://datatracker.ietf.org/doc/html/rfc9110#name-401-unauthorized
+            detail: The request requires user authentication. The response MUST include
+              a WWW-Authenticate header field (section 14.47) containing a challenge
+              applicable to the requested resource.
+            instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+            code: authentication
+    "403":
+      description: Forbidden. U heeft geen rechten om deze URL te benaderen.
+      headers:
+        API-Version:
+          $ref: '#/components/headers/API-Version'
+        Warning:
+          $ref: '#/components/headers/Warning'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ExtendedProblemDetails'
+          example:
+            status: 403
+            title: U bent niet geautoriseerd voor deze operatie.
+            type: https://datatracker.ietf.org/doc/html/rfc9110#name-403-forbidden
+            detail: "The server understood the request, but is refusing to fulfill\
+              \ it."
+            instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+            code: autorisation
+    "404":
+      description: Not found.
+      headers:
+        API-Version:
+          $ref: '#/components/headers/API-Version'
+        Warning:
+          $ref: '#/components/headers/Warning'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ExtendedProblemDetails'
+          example:
+            status: 404
+            title: Opgevraagde resource bestaat niet.
+            type: https://datatracker.ietf.org/doc/html/rfc9110#name-404-not-found
+            detail: The server has not found anything matching the Request-URI.
+            instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+            code: notFound
+    "405":
+      description: Method not allowed.
+      headers:
+        API-Version:
+          $ref: '#/components/headers/API-Version'
+        Warning:
+          $ref: '#/components/headers/Warning'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ExtendedProblemDetails'
+          example:
+            status: 405
+            title: Methode niet toegestaan
+            type: https://datatracker.ietf.org/doc/html/rfc9110#name-405-method-not-allowed
+            detail: The method specified in the Request-Line is not allowed for the
+              resource identified by the Request-URI.
+            instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+            code: methodNotAllowed
+    "406":
+      description: Not Acceptable. U heeft waarschijnlijk een gewenst formaat met
+        de `Accept` header verstuurd welke niet wordt ondersteund.
+      headers:
+        API-Version:
+          $ref: '#/components/headers/API-Version'
+        Warning:
+          $ref: '#/components/headers/Warning'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ExtendedProblemDetails'
+          example:
+            status: 406
+            title: Gevraagde contenttype wordt niet ondersteund.
+            type: https://datatracker.ietf.org/doc/html/rfc9110#name-406-not-acceptable
+            detail: The resource identified by the request is only capable of generating
+              response entities which have content characteristics not acceptable
+              according to the accept headers sent in the request
+            instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+            code: notAcceptable
+    "412":
+      description: Precondition failed.
+      headers:
+        API-Version:
+          $ref: '#/components/headers/API-Version'
+        Warning:
+          $ref: '#/components/headers/Warning'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ExtendedProblemDetails'
+          example:
+            status: 412
+            title: Niet voldaan aan vooraf gestelde voorwaarde
+            type: https://datatracker.ietf.org/doc/html/rfc9110#name-412-precondition-failed
+            detail: The precondition given in one or more of the request-header fields
+              evaluated to false when it was tested on the server.
+            instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+            code: preconditionFailed
+    "415":
+      description: Unsupported media type.
+      headers:
+        API-Version:
+          $ref: '#/components/headers/API-Version'
+        Warning:
+          $ref: '#/components/headers/Warning'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ExtendedProblemDetails'
+          example:
+            status: 415
+            title: Media-type niet ondersteund
+            type: https://datatracker.ietf.org/doc/html/rfc9110#name-415-unsupported-media-type
+            detail: The server is refusing the request because the entity of the request
+              is in a format not supported by the requested resource for the requested
+              method.
+            instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+            code: unsupported
+    "422":
+      description: Unprocessable entity.
+      headers:
+        API-Version:
+          $ref: '#/components/headers/API-Version'
+        Warning:
+          $ref: '#/components/headers/Warning'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ExtendedProblemDetails'
+          example:
+            status: 422
+            title: Aanvraag kan niet verwerkt worden
+            type: https://datatracker.ietf.org/doc/html/rfc9110#name-422-unprocessable-content
+              422 Unprocessabl Content
+            detail: The server understands the content type of the request entity
+              and the syntax of the request entity is correct but was unable to process
+              the contained instructions.
+            instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+            code: unprocessableEntity
+    "429":
+      description: Too many requests.
+      headers:
+        API-Version:
+          $ref: '#/components/headers/API-Version'
+        Warning:
+          $ref: '#/components/headers/Warning'
+        RateLimit:
+          $ref: '#/components/headers/RateLimit'
+        RateLimit-Policy:
+          $ref: '#/components/headers/RateLimit-Policy'
+        Retry-After:
+          $ref: '#/components/headers/Retry-After'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ExtendedProblemDetails'
+          example:
+            status: 429
+            title: Te veel verzoeken
+            type: https://datatracker.ietf.org/doc/html/rfc6585
+            detail: The user has sent too many requests in a given amount of time
+              (rate limiting).
+            instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+            code: tooManyRequests
+    "500":
+      description: Internal server error.
+      headers:
+        API-Version:
+          $ref: '#/components/headers/API-Version'
+        Warning:
+          $ref: '#/components/headers/Warning'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ExtendedProblemDetails'
+          example:
+            status: 500
+            title: Interne server fout.
+            type: https://datatracker.ietf.org/doc/html/rfc9110#name-500-internal-server-error
+            detail: The server encountered an unexpected condition which prevented
+              it from fulfilling the request.
+            instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+            code: serverError
+    "503":
+      description: Service Unavailable. Er vindt mogelijk (gepland) onderhoud of een
+        storing plaats.
+      headers:
+        API-Version:
+          $ref: '#/components/headers/API-Version'
+        Warning:
+          $ref: '#/components/headers/Warning'
+        Retry-After:
+          description: Tijdstip waarop verwacht wordt dat de service weer beschikbaar
+            zal zijn.
+          style: simple
+          explode: false
+          schema:
+            type: string
+            format: date-time
+          x-example: "Sun, 28 Nov 2017 16:41:41 GMT"
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ExtendedProblemDetails'
+          example:
+            status: 503
+            title: "Bronservice {bron} is tijdelijk niet beschikbaar."
+            type: https://datatracker.ietf.org/doc/html/rfc9110#name-503-service-unavailable
+            detail: The service is currently unable to handle the request due to a
+              temporary overloading or maintenance of the server.
+            instance: https://datapunt.voorbeeldgemeente.nl/api/v1/resourcenaam?parameter=waarde
+            code: notAvailable
+    default:
+      description: Er is een onverwachte fout opgetreden.
+      headers:
+        API-Version:
+          $ref: '#/components/headers/API-Version'
+        Warning:
+          $ref: '#/components/headers/Warning'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ExtendedProblemDetails'
+  parameters:
+    bbox:
+      name: bbox
+      in: query
+      description: "Rechthoek (bounding box) waarbinnen het object dat je zoekt valt.\n\
+        Met de bbox-crs header wordt aangegeven in welk CRS de co�rdinaten van de\
+        \ \nbbox zijn.\n"
+      required: false
+      style: form
+      explode: false
+      schema:
+        $ref: '#/components/schemas/Bbox_1'
+    bbox-crs:
+      name: bbox-crs
+      in: query
+      description: |
+        De CRS voor de door een client opgegeven bounding box (bbox).
+      required: false
+      style: form
+      explode: false
+      schema:
+        type: string
+        format: uri
+        enum:
+        - http://www.opengis.net/def/crs/EPSG/9.9.1/28992
+        - http://www.opengis.net/def/crs/EPSG/9.9.1/4258
+      example: http://www.opengis.net/def/crs/EPSG/9.9.1/28992
+    beschikbaarOp:
+      name: beschikbaarOp
+      in: query
+      description: "Filtert op objecten die beschikbaar zijn op de opgegeven datum\
+        \ en tijd \n`YYYY-MM-DDThh:mm:ss.sss'. Hierin kunnen de seconden ':ss' en\
+        \ milliseconden \n'.sss' of alleen de milliseconden conform ISO 8601 specificatie\
+        \ worden \nweggelaten, in dat geval krijgen deze automatisch de waarde ':00'\
+        \ \nrespectievelijk '.000'. Indien er voor de milliseconden '.sss' meer dan\
+        \ 3 \ncijfers worden opgegeven, bv. '.12345', dan wordt dit afgekapt tot '.123'.\n\
+        Deze parameter komt uit de API strategie, het hoofdstuk \n[Temporal](https://docs.geostandaarden.nl/api/API-Strategie-ext/#temporal).\n"
+      required: false
+      style: form
+      explode: true
+      schema:
+        type: string
+        format: date-time
+        example: 2019-11-04T12:00:00+01:00
+    bestuurlijkGebiedNaam:
+      name: bestuurlijkGebiedNaam
+      in: query
+      description: De naam van een bestuurlijke gebied.
+      required: false
+      style: form
+      explode: true
+      schema:
+        type: string
+    crs:
+      name: crs
+      in: query
+      description: |
+        CRS waarin de client de geometrie wenst te ontvangen.
+      required: false
+      style: form
+      explode: false
+      schema:
+        type: string
+        format: uri
+        enum:
+        - http://www.opengis.net/def/crs/EPSG/9.9.1/28992
+        - http://www.opengis.net/def/crs/EPSG/9.9.1/4258
+      example: http://www.opengis.net/def/crs/EPSG/9.9.1/28992
+    expand:
+      name: expand
+      in: query
+      description: "Hier kan aangegeven worden welke gerelateerde resources meegeleverd\
+        \ moeten worden. \nResources die gewenst zijn kunnen in de expand parameter\
+        \ kommagescheiden worden opgegeven. \nDe dot notatie wordt niet ondersteund.\
+        \ Het is dus niet mogelijk specifieke attributen van \ngerelateerde resources\
+        \ te selecteren.\n"
+      required: false
+      style: form
+      explode: true
+      schema:
+        type: string
+    filter-crs:
+      name: filter-crs
+      in: query
+      description: "De CRS voor de door een client opgegeven filter geometrie anders\
+        \ dan een bounding box, bv. een polygoon.\n"
+      required: false
+      style: form
+      explode: false
+      schema:
+        type: string
+        format: uri-reference
+        enum:
+        - http://www.opengis.net/def/crs/EPSG/9.9.1/28992
+        - http://www.opengis.net/def/crs/EPSG/9.9.1/4258
+      example: http://www.opengis.net/def/crs/EPSG/9.9.1/28992
+    geldigOp:
+      name: geldigOp
+      in: query
+      description: "Filtert op objecten die geldig zijn op de opgegeven datum `JJJJ-MM-DD`\n\
+        Deze parameter komt uit de API strategie, het hoofdstuk \n[Temporal](https://docs.geostandaarden.nl/api/API-Strategie-ext/#temporal).\n"
+      required: false
+      style: form
+      explode: true
+      schema:
+        type: string
+        format: date
+        example: 2019-11-23
+    inclusiefEindStatus:
+      name: inclusiefEindStatus
+      in: query
+      description: Een indicatie of ook actuele voorkomens met een eind status geleverd
+        moeten worden.
+      required: false
+      style: form
+      explode: true
+      schema:
+        type: boolean
+        example: true
+        default: true
+    inclusiefInactieve:
+      name: inclusiefInactieve
+      in: query
+      description: "Een indicatie of ook inactieve voorkomens geleverd moeten worden.\n\
+        Een inactief voorkomen maakt geen deel meer uit van de geldige levenscyclus\
+        \ van een object.\nEen voorkomen kan inactief worden door bv. een correctie,\
+        \ synchronisatie of intrekking van een toekomstig voorkomen.\n"
+      required: false
+      style: form
+      explode: true
+      schema:
+        type: boolean
+        example: true
+        default: false
+    objectIdentificatie:
+      name: objectIdentificatie
+      in: path
+      description: De identificatie van een bestuurlijk gebied object.
+      required: true
+      style: simple
+      explode: false
+      schema:
+        type: string
+    openbaarLichaamIdentificatie:
+      name: openbaarLichaamIdentificatie
+      in: query
+      description: De Uniform Resource Identifier (URI) van een openbaar lichaam.
+      required: false
+      style: form
+      explode: true
+      schema:
+        type: string
+        format: uri
+        example: https://identifier.overheid.nl/tooi/id/oorg/oorg12345
+    openbaarLichaamNaam:
+      name: openbaarLichaamNaam
+      in: query
+      description: De naam van een openbaar lichaam.
+      required: false
+      style: form
+      explode: true
+      schema:
+        type: string
+    page:
+      name: page
+      in: query
+      description: Pagina nummer
+      required: false
+      style: form
+      explode: true
+      schema:
+        minimum: 1
+        type: integer
+        default: 1
+    pageSize:
+      name: pageSize
+      in: query
+      description: Aantal resultaten per pagina
+      required: false
+      style: form
+      explode: true
+      schema:
+        maximum: 100
+        minimum: 10
+        type: integer
+        default: 20
+    point:
+      name: point
+      in: query
+      description: "Punt conform GeoJSON standaard.\nMet de filter-crs header wordt\
+        \ aangegeven in welk CRS de co�rdinaten van het punt is. \n"
+      required: false
+      style: form
+      explode: false
+      schema:
+        $ref: '#/components/schemas/Point'
+      example:
+        type: Point
+        coordinates:
+        - 196733.51
+        - 439931.89
+      x-request-param: true
+    polygon:
+      name: polygon
+      in: query
+      description: "Polygon conform JSON-FG standaard.\nMet de filter-crs header wordt\
+        \ aangegeven in welk CRS de co�rdinaten van de polygoon is. \n"
+      required: false
+      style: form
+      explode: false
+      schema:
+        $ref: '#/components/schemas/Polygon'
+      example:
+        type: Polygon
+        coordinates:
+        - - - 196791.66
+            - 473889.14
+          - - 197202.25
+            - 473887.41
+          - - 197202.57
+            - 473442.06
+          - - 196791.99
+            - 473442.07
+          - - 196791.66
+            - 473889.14
+        coordRefSys: http://www.opengis.net/def/crs/EPSG/0/28992
+        measures:
+          enabled: true
+          unit: m
+          description: Eenheid van de co�rdinaten.
+        bbox:
+        - 196791.66
+        - 473442.06
+        - 197202.57
+        - 473889.14
+    registratieIdentificatie:
+      name: registratieIdentificatie
+      in: path
+      description: De identificatie van een registratie (versie of voorkomen) van
+        een bestuurlijke gebied object.
+      required: true
+      style: simple
+      explode: false
+      schema:
+        type: string
+    type:
+      name: type
+      in: query
+      description: Type van een bestuurlijke gebied.
+      required: true
+      style: form
+      explode: true
+      schema:
+        $ref: '#/components/schemas/BestuurlijkGebiedType'
+    types:
+      name: type
+      in: query
+      description: Lijst met bestuurlijk gebied types.
+      required: false
+      style: form
+      explode: true
+      schema:
+        minItems: 1
+        type: array
+        items:
+          $ref: '#/components/schemas/BestuurlijkGebiedType'
+    zoekmethode:
+      name: zoekmethode
+      in: query
+      description: "Hiermee wordt aangegeven welke voorkomens er geleverd moeten worden.\n\
+        - actueel: levert voorkomens die nu geldig zijn (de huidige datum ligt tussen\
+        \ de begin- en eind geldigheid) en beschikbaar zijn (waarvan de huidige datum\
+        \ en tijd tussen het tijdstip registratie en tijdstip eind registratie in\
+        \ de voorziening ligt).\n- tijdreizen: levert voorkomens die geldig zijn aan\
+        \ de hand van de parameter `geldigOp` (begin geldigheid <= {geldigOp} < eind\
+        \ geldigheid) en beschikbaar zijn aan de hand van de parameter `beschikbaarOp`\
+        \ (transactie tijdstip invoeren <= {beschikbaarOp} < transactie tijdstip afgesloten).\n\
+        - selecteren: levert voorkomens die voldoen aan de criteria gespecificeerd\
+        \ in de parameter `inclusiefInactieve`.\n"
+      required: false
+      style: form
+      explode: true
+      schema:
+        type: string
+        example: tijdreizen
+        default: actueel
+        enum:
+        - actueel
+        - tijdreizen
+        - selecteren
+  headers:
+    API-Version:
+      description: Geeft een specifieke API-versie aan in de context van een specifieke
+        aanroep.
+      required: true
+      style: simple
+      explode: false
+      schema:
+        type: string
+        example: 1.0.1
+    Content-Crs:
+      description: "CRS van de geometrie verstrekt door de server aan de client of\
+        \ van de client aan de server.\nDe CRS bevat (conform OGC API Features) the\
+        \ URI naar de definitie van een CRS.\n\nDe default WGS84 (CRS84) is weggelaten\
+        \ i.v.m. breaking change als de default anders wordt bij het uitbreiden van\
+        \ CRS ondersteuning. \nZodra WGS84 ondersteund wordt, moet dat de default\
+        \ worden.\n"
+      required: false
+      style: simple
+      explode: false
+      schema:
+        type: string
+        enum:
+        - http://www.opengis.net/def/crs/EPSG/9.9.1/28992
+        - http://www.opengis.net/def/crs/EPSG/9.9.1/4258
+    RateLimit:
+      description: |
+        Een lijst met service limits conform RFC 9110 https://datatracker.ietf.org/doc/html/rfc9110#name-retry-after.
+        Het is toegestaan om service limits te splitsen over meerdere RateLimit headers.
+      required: false
+      style: simple
+      explode: false
+      schema:
+        type: string
+        example: "RateLimit: \"default\";r=50;t=30"
+    RateLimit-Policy:
+      description: "Een lijst met quota policies conform draft RFC https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers\
+        \ hoofdstuk 3.\nHet is toegestaan om policies te splitsen over meerdere RateLimit-Policy\
+        \ headers.  \n"
+      required: false
+      style: simple
+      explode: false
+      schema:
+        type: string
+        example: '"peruser";q=65535;qu="content-bytes";w=10;pk=:sdfjLJUOUH==:'
+    Retry-After:
+      description: |
+        Een datum en tijd of aantal seconden wachttijd totdat een nieuw request ingediend kan worden.
+        Conform RFC 9110 https://datatracker.ietf.org/doc/html/rfc9110#name-retry-after.
+      required: false
+      style: simple
+      explode: false
+      schema:
+        $ref: '#/components/schemas/Retry-After'
+    Warning:
+      description: "Zie RFC 7234, https://datatracker.ietf.org/doc/html/rfc7234. \n\
+        In het geval een major versie wordt uitgefaseerd, gebruiken we warn-code 299\
+        \ (\"Miscellaneous Persistent Warning\") en het API end-point (inclusief versienummer)\
+        \ als de warn-agent van de warning, gevolgd door de warn-text met de human-readable\
+        \ waarschuwing.\n"
+      required: false
+      style: simple
+      explode: false
+      schema:
+        type: string
+        example: "299 https://api.bvbg.kadaster.nl/bvbg/bevragen/v1 \"Deze versie\
+          \ van de API is verouderd en zal uit dienst worden genomen op ... . Raadpleeg\
+          \ voor meer informatie hier de documentatie: https://www.kadaster.nl/zakelijk/producten/bestuurlijke-gebieden/bvbg-api-bevragingen.\""
+  securitySchemes:
+    apiKeyBVBG:
+      type: apiKey
+      description: "De API-key die je hebt gekregen dient bij elke request via de\
+        \ `X-Api-Key` \nrequest header meegestuurd te worden. Indien deze niet juist\
+        \ wordt \nmeegestuurd, of het een ongeldige key betreft, zul je de foutmelding\
+        \ \n`403 Forbidden` terugkrijgen.\n"
+      name: X-Api-Key
+      in: header
