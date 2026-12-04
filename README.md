@@ -18,7 +18,7 @@ __Documentatie__
 
 * [Getting started](https://github.com/kadaster/bvbg-bevraging-api/blob/concept-OAS/Getting%20started.md)
 * Technische specificaties van de API in [Swagger-formaat](./swagger-ui) of in [Redoc-formaat](./redoc)
-* Tabel ['wat zit in welk endpoint'](https://github.com/kadaster/bvbg-bevraging-api/blob/concept-OAS/Documentatie/Productmatrix Bestuurlijke%20Gebieden%20Bevragen%20API%20v1.pdf).
+* Tabel ['wat zit in welk endpoint'](https://github.com/kadaster/bvbg-bevraging-api/blob/concept-OAS/Documentatie/Productmatrix%20Bestuurlijke%20Gebieden%20Bevragen%20API%20v1.pdf).
 
 __Bronnen__
 
